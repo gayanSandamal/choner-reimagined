@@ -49,7 +49,7 @@ export function useUpdateNotice() {
     // The notice is left on screen on purpose: if the store did not open, the
     // one affordance for trying again should still be there.
     api.openStoreListing(release.store_url).catch(() => {
-      notify('Could not open the store', 'Search for Choner in the store app to update.');
+      notify('Could not open the store', 'Search for choner in the store app to update.');
     });
   }, [release]);
 

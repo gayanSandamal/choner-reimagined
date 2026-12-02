@@ -1,4 +1,4 @@
-import { Linking, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -6,26 +6,11 @@ import { ListItem } from '@/components/ui/ListItem';
 import { AppText } from '@/components/ui/AppText';
 import { signOut } from '@/features/auth/api';
 import { useDeleteAccount } from '@/features/profile/hooks';
-import { useIsPremium } from '@/features/billing/hooks';
-import { features } from '@/constants/features';
 import { theme } from '@/constants/theme';
 import { confirmAction, notify } from '@/lib/alert';
 
-const SUBSCRIPTION_URLS = {
-  ios: 'itms-apps://apps.apple.com/account/subscriptions',
-  android: 'https://play.google.com/store/account/subscriptions',
-};
-
 export default function SettingsScreen() {
   const deleteMut = useDeleteAccount();
-  const { isPremium } = useIsPremium();
-
-  const handleManageSubscription = () => {
-    const url = Platform.OS === 'ios' ? SUBSCRIPTION_URLS.ios : SUBSCRIPTION_URLS.android;
-    Linking.openURL(url).catch(() =>
-      notify('Could not open', 'Manage your subscription from the App Store / Play Store.')
-    );
-  };
 
   const handleSignOut = async () => {
     const sure = await confirmAction({
@@ -90,19 +75,6 @@ export default function SettingsScreen() {
           showChevron
           onPress={() => router.push('/find/who-else')}
         />
-
-        {features.pro ? (
-          <>
-            <SectionLabel label="Billing" />
-            <ListItem
-              title={isPremium ? 'Manage subscription' : 'Upgrade to Premium'}
-              subtitle={isPremium ? 'View, change, or cancel your subscription.' : 'Unlock deeper insights, premium quests, and more.'}
-              icon={isPremium ? 'card' : 'sparkles'}
-              showChevron
-              onPress={() => (isPremium ? handleManageSubscription() : router.push('/modals/premium'))}
-            />
-          </>
-        ) : null}
 
         <SectionLabel label="Legal" />
         <ListItem

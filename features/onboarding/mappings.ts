@@ -91,13 +91,13 @@ const COMBO_SUMMARIES: Partial<Record<`${StruggleValue}|${ToneValue}`, string>> 
 
 const TONE_SUMMARIES: Record<ToneValue, string> = {
   competitive:
-    'You push harder when someone is keeping score. Choner turns your challenge into a friendly rivalry worth winning.',
+    'You push harder when someone is keeping score. choner turns your challenge into a friendly rivalry worth winning.',
   momentum:
-    'Once you get going, you hate to stop. Choner protects your streak so one hard day never undoes your progress.',
+    'Once you get going, you hate to stop. choner protects your streak so one hard day never undoes your progress.',
   encouraging:
-    'Pressure has never worked on you. Support does. Choner keeps things warm, steady, and on your side.',
+    'Pressure has never worked on you. Support does. choner keeps things warm, steady, and on your side.',
   team:
-    'You show up for others more than yourself. Choner pairs you with someone who needs you as much as you need them.'
+    'You show up for others more than yourself. choner pairs you with someone who needs you as much as you need them.'
 };
 
 export function personalitySummary(struggle: StruggleValue | null, tone: ToneValue): string {

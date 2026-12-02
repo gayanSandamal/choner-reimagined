@@ -52,7 +52,6 @@ export const theme = {
     calm: ['#FFFFFF', '#FDFCFB'] as const,
     success: ['#2E9E6B', '#54BC8A'] as const,
     sky: ['#FDA340', '#FD7A02'] as const,
-    paywall: ['#FDA340', '#FD8302', '#FD5B01'] as const,
     // Time-of-day backdrops for the home hero. On paper these are gentle
     // warm washes rather than night skies — the hero sits on a light page now,
     // so a dark gradient would punch a hole in it.

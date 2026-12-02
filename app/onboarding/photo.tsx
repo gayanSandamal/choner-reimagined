@@ -23,7 +23,7 @@ import { clearPendingInviteToken, getPendingInviteToken } from '@/lib/pending-in
 // here claims it does.
 //
 // The badge says "Photo confirmed", never "verified". Locked 2026-09-21.
-// Choner checks that the photo was taken live, not who is in it, and two
+// choner checks that the photo was taken live, not who is in it, and two
 // strangers are going to meet in person on the strength of it.
 export default function PhotoScreen() {
   const cameraRef = useRef<CameraView>(null);
@@ -147,7 +147,7 @@ export default function PhotoScreen() {
               <Icon name="camera" size={30} color={theme.colors.muted} />
               <AppText variant="caption" muted style={styles.cameraOffCopy}>
                 {permission
-                  ? 'Choner needs your camera to take this photo.'
+                  ? 'choner needs your camera to take this photo.'
                   : 'Checking your camera…'}
               </AppText>
               {/* "Continue", never "Allow": Apple rejects a custom button that

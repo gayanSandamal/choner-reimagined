@@ -45,11 +45,11 @@ export function inviteMessage(
   const url = buildInviteLink(token, code, live);
   // The code works for someone who does not have the app yet, so a shared
   // message always carries both.
-  const withCode = code ? ` Or open Choner, tap "I have an invite code" and enter ${code}.` : '';
+  const withCode = code ? ` Or open choner, tap "I have an invite code" and enter ${code}.` : '';
   if (customMessage?.trim()) return `${customMessage.trim()}\n${url}${code ? `\nCode: ${code}` : ''}`;
   return inviterName
-    ? `${inviterName} invited you to a Choner challenge. Join here: ${url}${withCode}`
-    : `Join my Choner challenge: ${url}${withCode}`;
+    ? `${inviterName} invited you to a choner challenge. Join here: ${url}${withCode}`
+    : `Join my choner challenge: ${url}${withCode}`;
 }
 
 // Copies the link (web) or opens the native share sheet. Returns how it was

@@ -14,7 +14,6 @@ import {
   registerRelayHandler
 } from '@/lib/notifications';
 import { relayResponse } from '@/features/plans/api';
-import { configurePurchases } from '@/lib/billing';
 import { registerPushToken, listNotifications } from '@/features/notifications/api';
 import { getProfile, updateProfile } from '@/features/profile/api';
 import { supabase } from '@/lib/supabase';
@@ -100,10 +99,6 @@ function SessionWiring() {
 
     identifyUser(userId, userEmail ? { email: userEmail } : undefined);
 
-    // Configure RevenueCat with the signed-in user id so server-side
-    // entitlements are associated with the right account.
-    configurePurchases(userId).catch(() => undefined);
-
     // Register Expo push token to user_devices, but only if notifications are
     // already allowed. Sign-in never shows the system prompt: it is asked in
     // context, with a reason first (NotificationAsk, on Find).
@@ -172,18 +167,6 @@ function SessionWiring() {
       )
       .subscribe();
 
-    const subChannel = supabase
-      .channel(`subscriptions:${userId}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'subscriptions', filter: `user_id=eq.${userId}` },
-        () => {
-          qc.invalidateQueries({ queryKey: ['subscription', userId] });
-          qc.invalidateQueries({ queryKey: ['is-premium', userId] });
-        }
-      )
-      .subscribe();
-
     // The moment a partner accepts, the invite row flips to 'accepted' and both
     // partner tracks go active. Without this the inviter's Home kept showing
     // "waiting for a partner" until they manually pulled to refresh.
@@ -227,7 +210,6 @@ function SessionWiring() {
     return () => {
       cancelled = true;
       supabase.removeChannel(notifChannel);
-      supabase.removeChannel(subChannel);
       supabase.removeChannel(pairingChannel);
       detachNotifTap();
     };

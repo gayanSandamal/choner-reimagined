@@ -9,7 +9,7 @@ import { theme } from '@/constants/theme';
 // after.
 //
 // It used to be a heart (#112, #113). A heart reads as romance or dating,
-// which Choner is not, so on 14 Nov 2026 it became the pair mark: your orange
+// which choner is not, so on 14 Nov 2026 it became the pair mark: your orange
 // circle, and beside it your partner's, empty until there is one. See
 // PairMark.tsx.
 //

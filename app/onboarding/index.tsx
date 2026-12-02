@@ -60,11 +60,11 @@ export default function WelcomeScreen() {
               style={styles.logo}
               resizeMode="contain"
               accessibilityRole="image"
-              accessibilityLabel="Choner logo"
+              accessibilityLabel="choner logo"
             />
             <IntroHeadline />
             <AppText style={styles.sub}>
-              Choner helps you stay{' '}
+              choner helps you stay{' '}
               <AppText style={styles.subStrong}>consistent with the healthy habits</AppText> you
               want to build.
             </AppText>

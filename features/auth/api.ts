@@ -25,7 +25,7 @@ export function authErrorMessage(error: unknown): string {
     return 'Too many attempts. Wait a minute and try again.';
   }
   if (m.includes('failed to fetch') || m.includes('network')) {
-    return "Couldn't reach Choner. Check your connection and try again.";
+    return "Couldn't reach choner. Check your connection and try again.";
   }
   return raw || 'Something went wrong. Please try again.';
 }

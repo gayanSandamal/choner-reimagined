@@ -37,7 +37,7 @@ export default function PrivacyScreen() {
         <ScreenHeader title="Privacy Policy" onBack={() => router.back()} />
         <AppText variant="caption" muted>Last updated: 2026-11-09</AppText>
         <AppText>
-          Choner ("we", "us") collects only what it needs to pair you with someone and keep the two
+          choner ("we", "us") collects only what it needs to pair you with someone and keep the two
           of you showing up: the account details you give us, the profile answers you choose, the
           area you pick, and what you do in the app. We do not sell your data.
         </AppText>
@@ -63,7 +63,7 @@ export default function PrivacyScreen() {
         <AppText variant="subtitle">What we do not collect</AppText>
         <AppText muted>
           The app does not ask for or read your device location. It does not collect crash reports,
-          analytics or usage events, and it has no advertising identifier. There is no AI in Choner
+          analytics or usage events, and it has no advertising identifier. There is no AI in choner
           and nothing you write is sent to an AI company. If any of that changes we will say so here
           before it does.
         </AppText>

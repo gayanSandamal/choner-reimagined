@@ -156,7 +156,7 @@ export default function EditProfileScreen() {
       </View>
 
       <View style={{ gap: 8 }}>
-        <AppText variant="label">How Choner talks to you</AppText>
+        <AppText variant="label">How choner talks to you</AppText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {TONES.map((t) => (
             <Chip

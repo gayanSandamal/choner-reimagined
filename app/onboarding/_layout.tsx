@@ -21,7 +21,7 @@ export default function OnboardingLayout() {
         {/* Once the profile is saved the quiz shouldn't be swipe-back reachable. */}
         <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
         {/* Optional, and deliberately after the reveal: the photo is asked for
-            once the person has seen what Choner made of their answers. */}
+            once the person has seen what choner made of their answers. */}
         <Stack.Screen name="photo" />
         {/* Pick the habit. Swiping back into the picker after it is applied
             would let someone change it behind a partner who already joined.

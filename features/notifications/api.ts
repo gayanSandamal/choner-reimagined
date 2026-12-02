@@ -18,30 +18,11 @@ export async function listNotifications(userId: string, opts?: { limit?: number;
   return (data ?? []) as NotificationRow[];
 }
 
-export async function getUnreadCount(userId: string) {
-  const { count, error } = await supabase
-    .from('notifications')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', userId)
-    .is('read_at', null);
-  if (error) throw error;
-  return count ?? 0;
-}
-
 export async function markRead(notificationId: string) {
   const { error } = await supabase
     .from('notifications')
     .update({ read_at: new Date().toISOString() })
     .eq('id', notificationId);
-  if (error) throw error;
-}
-
-export async function markAllRead(userId: string) {
-  const { error } = await supabase
-    .from('notifications')
-    .update({ read_at: new Date().toISOString() })
-    .eq('user_id', userId)
-    .is('read_at', null);
   if (error) throw error;
 }
 

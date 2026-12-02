@@ -285,7 +285,6 @@ an orange object, where the prototype glows too:
 | `components/ui/button.tsx:129` | the gradient button — this IS `--shadow-btn` |
 | `app/(auth)/verified.tsx:71` | a 76pt orange disc |
 | `components/ui/StateViews.tsx:229` | an 88pt orange illustration disc |
-| `app/modals/premium.tsx:260` | the orange premium hero |
 
 **Nothing to do.** The "glow around some buttons" in the 2 October screenshots
 was most likely the gradient buttons glowing correctly, which is what the

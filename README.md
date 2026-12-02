@@ -1,6 +1,6 @@
 # Choner Mobile App
 
-An **Expo React Native** app (iOS + Android, with web support) backed by **Supabase** (auth, database, storage, realtime, Edge Functions), **RevenueCat** (in-app purchases), **Sentry** + **PostHog** (observability), and **Resend** (transactional email).
+An **Expo React Native** app (iOS + Android, with web support) backed by **Supabase** (auth, database, storage, realtime, Edge Functions), **Sentry** + **PostHog** (observability), and **Resend** (transactional email).
 
 - **Framework:** Expo SDK 52 · React Native 0.76 · Expo Router 4
 - **Language:** TypeScript
@@ -53,7 +53,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 EXPO_PUBLIC_ENV=development
 ```
 
-The remaining keys (RevenueCat, Sentry, PostHog, Resend) are optional for local development — the app degrades gracefully when they're blank. See [Supabase setup](#supabase-setup) below if you need your own backend.
+The remaining keys (Sentry, PostHog, Resend) are optional for local development — the app degrades gracefully when they're blank. See [Supabase setup](#supabase-setup) below if you need your own backend.
 
 ### 4. Start the dev server
 
@@ -131,7 +131,7 @@ To run against your own backend:
 
 1. Create a project at [supabase.com](https://supabase.com) and copy its **URL** and **anon key** into `.env`.
 2. Apply the SQL migrations in [`supabase/migrations/`](supabase/migrations/) (via the Supabase SQL editor or the [Supabase CLI](https://supabase.com/docs/guides/cli)).
-3. Deploy the Edge Functions in [`supabase/functions/`](supabase/functions/) (e.g. `invite-email`, `send-push`, `revenuecat-webhook`).
+3. Deploy the Edge Functions in [`supabase/functions/`](supabase/functions/) (e.g. `invite-email`, `send-push`).
 4. Set server-only secrets (never put these in `.env`):
    ```bash
    supabase secrets set RESEND_API_KEY=... SUPABASE_SERVICE_ROLE_KEY=...

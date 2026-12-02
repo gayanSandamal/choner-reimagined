@@ -23,7 +23,7 @@ import { theme } from '@/constants/theme';
 // The prototype's --ok-ink, the green used on its "saved" and "confirmed" marks.
 const OK_INK = '#1F6B47';
 
-const SKIPPED_COPY = 'You skipped this. Choner adapts as you go';
+const SKIPPED_COPY = 'You skipped this. choner adapts as you go';
 
 export default function RevealScreen() {
   const { session } = useSession();
@@ -100,7 +100,7 @@ export default function RevealScreen() {
             <AppText style={styles.savedLabel}>Profile saved</AppText>
           </View>
           <AppText variant="caption" muted>
-            Choner will refine this as you build your streak.
+            choner will refine this as you build your streak.
           </AppText>
         </Animated.View>
       </ScrollView>

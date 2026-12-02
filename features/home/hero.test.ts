@@ -136,7 +136,7 @@ describe('The Pulse says only what is true', () => {
       '1 pair is showing up together.',
       '3 sessions are planned.'
     ]);
-    expect(pulseHeadline({ ...zero, people: 879 })).toBe('879 people are on Choner right now');
+    expect(pulseHeadline({ ...zero, people: 879 })).toBe('879 people are on choner right now');
   });
 });
 

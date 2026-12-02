@@ -42,7 +42,7 @@ export function SplashView() {
         style={{ width: MARK_WIDTH, height: MARK_HEIGHT }}
         resizeMode="contain"
         accessibilityRole="image"
-        accessibilityLabel="Choner"
+        accessibilityLabel="choner"
       />
       <Animated.View style={[styles.word, wordStyle]}>
         <BrandMark width={150} color={look.word} dot />

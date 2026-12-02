@@ -19,7 +19,7 @@ export function BrandLogo({
       width={size}
       height={size / CHONER_MARK_ASPECT}
       accessibilityRole="image"
-      accessibilityLabel="Choner logo"
+      accessibilityLabel="choner logo"
       style={style}
     />
   );
