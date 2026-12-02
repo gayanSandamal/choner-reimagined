@@ -18,7 +18,7 @@ export default function GoalScreen() {
       step={1}
       title="What matters most to you "
       titleEmphasis="right now?"
-      subtitle="Choner shapes your first challenge around this."
+      subtitle="choner shapes your first challenge around this."
       // No skip: this answer directly orders the challenges on the next
       // screen and decides which one is recommended, so skipping it leaves
       // that screen with nothing to go on. Editable later in Edit profile.

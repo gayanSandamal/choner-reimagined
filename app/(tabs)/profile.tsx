@@ -32,7 +32,7 @@ export default function ProfileScreen() {
   const prefsQ = useNotificationPreferences(userId);
   const updatePrefs = useUpdateNotificationPreferences();
 
-  // "Photo confirmed", never "verified": Choner checks the photo was taken
+  // "Photo confirmed", never "verified": choner checks the photo was taken
   // live, not who is in it.
   const photoConfirmed = profileQ.data?.photo_status === 'photo_confirmed';
   const why = (reflectionsQ.data ?? []).find(isAnswered);

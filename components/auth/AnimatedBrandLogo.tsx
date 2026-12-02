@@ -40,7 +40,7 @@ export function AnimatedBrandLogo({ size = 160, style }: AnimatedBrandLogoProps)
   return (
     <View
       accessibilityRole="image"
-      accessibilityLabel="Choner logo"
+      accessibilityLabel="choner logo"
       style={[{ width: size, height: size / CHONER_MARK_ASPECT }, style]}
     >
       <View

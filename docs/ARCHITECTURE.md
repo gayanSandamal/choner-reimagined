@@ -28,7 +28,6 @@
 - invites
 - partner_match_requests / partner_matches (see PARTNER_MATCHING.md)
 - notifications
-- premium_entitlements
 
 ## Edge functions
 - invite-email: sends challenge invitations through Resend
@@ -44,6 +43,4 @@
   - insights
   - profile
 - modal routes
-  - notifications
-  - premium
   - settings

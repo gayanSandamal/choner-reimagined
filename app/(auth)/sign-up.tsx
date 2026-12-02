@@ -213,7 +213,7 @@ export default function SignUpScreen() {
                     line is gone from every screen: this tick box is what
                     records consent, so it is also what carries the links. */}
                 <AppText variant="caption" muted style={{ flex: 1 }}>
-                  I agree to Choner's <LegalLink to="/legal/terms">Terms of use</LegalLink>,{' '}
+                  I agree to choner's <LegalLink to="/legal/terms">Terms of use</LegalLink>,{' '}
                   <LegalLink to="/legal/privacy">Privacy policy</LegalLink> and{' '}
                   <LegalLink to="/legal/health-disclaimer">Health disclaimer</LegalLink>.
                 </AppText>

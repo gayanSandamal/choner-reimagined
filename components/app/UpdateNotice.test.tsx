@@ -55,7 +55,7 @@ describe('UpdateNotice', () => {
     );
     await show();
     expect(await screen.findByText('Faster check-ins, fewer crashes.')).toBeTruthy();
-    expect(screen.queryByText(/newer version of Choner is in the store/)).toBeNull();
+    expect(screen.queryByText(/newer version of choner is in the store/)).toBeNull();
   });
 
   it('shows nothing when the store is serving what is already installed', async () => {

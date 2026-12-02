@@ -5,7 +5,7 @@ Status legend: ✅ done in code · 🔑 needs a real key/secret · 🎨 needs an
 ## Product
 - ✅ Onboarding flow (with stress level question)
 - ✅ Empty / loading / error states across all screens (`components/ui/StateViews.tsx`)
-- ✅ Premium gates wired (`useIsPremium` reads from `subscriptions` table)
+- ✅ Free app: no purchases, subscriptions or paywall (removed 2 Dec 2026)
 - ✅ Forgot password, reset password, email verification screens
 - ✅ Profile edit with avatar upload (Supabase Storage bucket `avatars`)
 - ✅ Group create / detail / posts / comments / reactions / reporting
@@ -18,14 +18,14 @@ Status legend: ✅ done in code · 🔑 needs a real key/secret · 🎨 needs an
 - ✅ Supabase schema for production data layer (`supabase/migrations/202605240114_production_data.sql`)
 - ✅ Real `get_user_insights` RPC (no more hardcoded numbers)
 - ✅ Push token persistence into `user_devices`
-- ✅ Realtime subscriptions for notifications + subscriptions
-- ✅ Edge functions: `revenuecat-webhook`, `send-push`
+- ✅ Realtime updates for notifications
+- ✅ Edge functions: `send-push`
 - ✅ Sentry + PostHog wired (`lib/observability.ts`)
 - ✅ Error boundary at root (`components/ErrorBoundary.tsx`)
 - ✅ Account deletion RPC (`delete_account()`) + UI in Settings
 - ✅ Jest + one test suite + GitHub Actions CI
-- 🔑 Set Supabase secrets: `REVENUECAT_WEBHOOK_AUTH`, `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- 🔑 Mobile env: `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY`, `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_POSTHOG_KEY`
+- 🔑 Set Supabase secrets: `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- 🔑 Mobile env: `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_POSTHOG_KEY`
 - 🔑 Create Supabase Storage bucket `avatars` (public read) and run all migrations on the prod project
 - 🔑 `eas credentials` — APNs key + FCM v1 service account
 - 👤 RLS device-by-device QA with two real test users
@@ -58,7 +58,6 @@ Status legend: ✅ done in code · 🔑 needs a real key/secret · 🎨 needs an
 - 👤 Admin dashboards (Supabase Studio + Sentry + PostHog suffice for v1)
 
 ## Recommended additions before launch
-- More tests: RLS smoke tests, billing entitlement gate
+- More tests: RLS smoke tests
 - Detox or Maestro for one end-to-end flow
-- App Store subscription review (RevenueCat sandbox → TestFlight → review)
 - Content moderation tooling (Supabase Studio dashboard query for `reports` table)

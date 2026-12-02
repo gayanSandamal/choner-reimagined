@@ -18,7 +18,7 @@ interface Props {
   ring?: boolean;
   // Your own initials circle is the brand orange; everyone else's is navy
   // (13 Nov 2026, matching the prototypes). It used to be one of six
-  // gradients picked from the name, blues and purples that are not Choner's.
+  // gradients picked from the name, blues and purples that are not choner's.
   self?: boolean;
 }
 

@@ -157,18 +157,9 @@ not per column, and the stricter of the two wins.
 
 **Nothing collected.** All five subtypes are No.
 
-`react-native-purchases` is a dependency and a `subscriptions` table exists,
-but `configurePurchases()` returns early with no API key set
-(`lib/billing.ts`), the production EAS profile sets no
-`EXPO_PUBLIC_REVENUECAT_*` key, and `features.pro` defaults to false
-(`constants/features.ts`), which hides the paywall app-wide. There is no path
-to a purchase in this build, so **answer No and also answer "No" to in-app
-purchases in Store settings.**
-
-**This is the single most likely answer to go stale.** The day Pro ships,
-Purchase history becomes collected, the in-app purchases flag changes, and the
-privacy policy needs RevenueCat added to its processor list. All three in the
-same change.
+choner is free. The unused paywall and purchase code were removed on
+2 December 2026, so there is no path to a purchase. **Answer No and also answer
+"No" to in-app purchases in Store settings.**
 
 ### Health and fitness
 
@@ -446,7 +437,7 @@ but it is unverified rather than verified.
 
 **5. Whether an already-built binary matters.** The AAB in EAS is from
 29 October. Everything above was read from `main` on 6 November. If any
-observability or billing env value was set in the EAS dashboard rather than in
+observability env value was set in the EAS dashboard rather than in
 `eas.json`, the binary could behave differently from what this file says, and
 `eas.json` cannot show that. **Check the EAS project's environment variables
 before filing this form.** Together with flag 1, this is what the repository

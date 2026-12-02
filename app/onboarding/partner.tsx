@@ -63,7 +63,7 @@ export default function PartnerChoiceScreen() {
           </AppText>
           <AppText variant="title">How do you want to do this?</AppText>
           <AppText variant="caption" muted>
-            Choner works better when someone is counting on you.
+            choner works better when someone is counting on you.
           </AppText>
         </Animated.View>
 

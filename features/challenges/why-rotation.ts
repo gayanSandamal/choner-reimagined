@@ -14,7 +14,7 @@ import {
 
 // The regular cycle. 'lose' is deliberately absent: loss-framed copy motivates
 // in the moment but reads as nagging on a daily loop, which is the opposite of
-// how Choner is meant to sound.
+// how choner is meant to sound.
 const ROTATION: ReflectionQuestionKey[] = ['purpose', 'matters', 'gain'];
 
 // How often the loss answer breaks into the rotation on an ordinary day. The

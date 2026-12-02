@@ -12,7 +12,7 @@ export default function TermsScreen() {
         <ScreenHeader title="Terms of Service" onBack={() => router.back()} />
         <AppText variant="caption" muted>Last updated: 2026-10-03</AppText>
         <AppText>
-          By using Choner you agree to these terms. Choner is a habit and accountability product
+          By using choner you agree to these terms. choner is a habit and accountability product
           designed to help you build consistency. It is not a medical service.
         </AppText>
         <AppText variant="subtitle">Your account</AppText>

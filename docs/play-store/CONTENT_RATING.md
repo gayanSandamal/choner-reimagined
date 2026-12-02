@@ -183,17 +183,12 @@ beyond the chat filter. Reactive human review is what Play's policy asks for.
 
 ### Digital purchases
 
-**No**, for this build.
+**No.**
 
-There is no purchase path: `features.pro` defaults to false
-(`constants/features.ts`), which hides the paywall app-wide, and
-`configurePurchases()` returns early because the production build sets no
-RevenueCat key. Also answer "no" to in-app purchases in Store settings so the
-two agree.
-
-**This answer expires the day Pro ships.** A new purchase path means re-answering
-this questionnaire, which reissues the rating. Worth knowing before anyone
-treats the paywall as a quiet toggle.
+choner is free. The unused paywall and purchase code were removed on
+2 December 2026, so the app has no purchase path at all. Also answer "no" to
+in-app purchases in Store settings so the two agree. Adding purchases later
+would mean re-answering this questionnaire.
 
 ### Gambling, ads, and unrestricted internet
 

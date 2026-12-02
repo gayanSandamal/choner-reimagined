@@ -295,8 +295,9 @@ on 17 Nov. It may need the Pro plan.
 
 Alex (`reviewer.choner@gmail.com`) and Sam (`reviewer.choner+sam@gmail.com`,
 kept by Dinesh) are paired on production with a first run planned for
-**27 Nov 2026, 6:30 am**. If either store is still reviewing on 25 Nov, tell
-Claude to move the session later, or the reviewer sees it as missed.
+**20 Dec 2026, 6:30 am** (rebuilt 30 Nov after the match was ended by a
+block). If either store is still reviewing on 15 Dec, the session has to move
+later, or the reviewer sees it as missed.
 
 ### 14. Upload `assetlinks.json` to app.choner.io — **Dinesh** (DONE 17 Nov, checked live)
 
@@ -307,6 +308,14 @@ to the `.well-known` folder of app.choner.io, next to
 
 Done when: `https://app.choner.io/.well-known/assetlinks.json` shows the JSON
 (not a 404). Claude can check it.
+
+### 15. Watch for Apple's reply about 1.0 — **Dinesh** (asked 30 Nov, case 103028796066)
+
+Submitted 19 Nov, still Waiting for Review on 30 Nov. App Review Status
+question sent through developer.apple.com/contact on 30 Nov; the reply comes
+by email to the Apple account. Do not cancel and resubmit. Nothing ships on iPhone until this moves.
+
+Done when: the status changes or Apple replies.
 
 ## Done, kept so the next person does not redo it
 

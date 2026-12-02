@@ -175,7 +175,7 @@ function QrVerify({ plan, onClose }: { plan: PairPlan; onClose: () => void }) {
         : r === 'own_code'
         ? 'Scan your partner’s code, not your own.'
         : r === 'not_a_choner_code'
-        ? 'That isn’t a Choner code.'
+        ? 'That isn’t a choner code.'
         : undefined as any
     );
     if (res?.ok) onClose();

@@ -4550,3 +4550,159 @@ Left for Dinesh: listed in `docs/BLOCKED_ON_YOU.md`, items 9 to 13.
   which was sent a status brief on 19 Nov.
 
 **Decided by:** user, 19 November 2026.
+
+## The official light logo animation, 19 November 2026
+
+**Decided:** every campaign clip ends on one logo animation, "Full stop, then
+Draw". "choner." appears, the letters fade right to left, r first, each drawn in
+toward the c as if the c is swallowing the word, then the c fades too, until
+only the orange full stop is left. The full stop does not wait for that: it
+sets off for the center while the letters are still going and swells into the
+app icon's tile just before the last of them reaches the c, growing over it.
+Then the navy C draws itself and the white dot pops. Cream background, 5.3
+seconds at 30fps, holding on the finished icon for the last 1.9. This is the
+official light logo animation, used at the end of every clip on a light
+background.
+
+A smoothed pass (longer sine-eased fades, softer spring, 60fps, the c fully
+gone before the tile arrives) was rendered and set aside: Dinesh preferred
+this version. So was a trial with only the tile 0.17s later, letting every
+letter fade out completely before it is covered; he kept the original, which
+flows straight from the letters into the tile.
+
+**Considered and not chosen:** Draw on its own (the mark scales in and draws
+itself, used in the first clip, "Show up"); Meet (two dots meet and become the
+C and the dot); Lap (the dot runs the C like a track); Type, Stamp and Flip
+(three ways of reducing "choner." to "c." and then the icon); and Full stop +
+Draw, where the c survives and is redrawn as the C.
+
+**Why:** it says what the icon is, the word reduced to its full stop and
+reopened as the app, and it ends on Draw's confident finish. The fade runs
+right to left so the c reads as consuming the word before it gives way; left
+to right was tried first. Keeping the c
+through the transition was tried and dropped in favor of letting the full stop
+carry it alone.
+
+The exact geometry, timings and the way the clips are rendered are in
+`docs/brand/LOGO_MOTION.md`.
+
+**Decided by:** Dinesh.
+
+## Google Play: managed publishing on, 20 November 2026
+
+- All 12 closed testers opted in by 20 Nov, so the 14-day closed test is
+  running. Earliest "Apply for production" about 4 Dec; Google's review of
+  that application takes up to a week, so a shared launch around
+  mid-December.
+- Managed publishing is **on** (checked in Publishing overview): approved
+  changes wait until someone clicks Publish, Android's equivalent of iOS
+  manual release. On launch day: Publish on Play and Release on the App
+  Store together.
+- The pending feedback-channel change (hello@choner.io) was sent for review
+  on 20 Nov.
+
+**Decided by:** user, 20 November 2026.
+
+## The reviewer demo pair broke and was rebuilt, 30 November 2026
+
+- iOS 1.0 was still Waiting for Review after 11 days.
+- On 19 Nov, minutes after submission, someone signed in as Alex on two
+  iPhones (9:05 and 9:08 am Colombo time) and blocked Sam at 9:06. That
+  ended the match and the 27 Nov plan. Alex's activity was also changed to
+  yoga. Who did it is not confirmed.
+- The 25 Nov check was missed: Claude had promised it without setting a
+  reminder.
+- Rebuilt on production through the app's own functions: the one block row
+  removed, Alex back on running, matched, planned and confirmed. First run
+  20 Dec 2026, 6:30 am, Viharamahadevi Park.
+- Reminders now scheduled on Dinesh's computer: a daily read-only check at
+  about 9:30 am, and one on 4 Dec for the Play production application.
+
+**Decided by:** user, 30 November 2026.
+
+## App Review rejection (5.6), samples removed from matching, and build 13, 1 December 2026
+
+- Apple rejected iOS 1.0 (12) under Guideline 5.6: features "that appear to
+  have been intentionally hidden during the review process". Apple did not
+  name them.
+- Found: an unfinished Premium paywall and RevenueCat purchase code in the
+  build, hidden by `constants/features.ts` (`pro` off by default) and not in
+  the review notes. Also, the 19 Nov sign-ins as Alex set the timezone to
+  US/Pacific, so Apple was almost certainly who blocked Sam.
+- Found: 1,470 of production's 1,481 accounts were sample accounts. Dinesh:
+  they were added to test matching. They were counted by Home's Pulse, and
+  one real account was offered 7 of them between 16 and 22 November.
+- Done on production: full backup in schema `backup_20261201` (no app role
+  can read it), then every sample taken out of the waiting pool, pending
+  matches and active counts. Deleting them waits for a final yes.
+- Build 13 (branch `DineshDoluweera/fix/remove-hidden-paywall`): the paywall,
+  purchase code, its settings row, feature flag and both
+  `react-native-purchases` packages are removed, not switched off.
+- No reply to Apple and no resubmission until build 13, real screenshots and
+  the notes are ready. The reply must admit the hidden paywall.
+
+**Decided by:** user, 1 December 2026.
+
+## choner is free: every trace of the paid plan removed, and the notifications list removed, 2 December 2026
+
+- Dinesh: choner has no premium and nothing to unlock; remove everything so
+  we can honestly tell Apple there is no paid code left.
+- Build 13 now also removes the RevenueCat webhook server code, the
+  subscription types, RevenueCat from the README, env example and Play
+  docs, and the paid-subscription lines on the website's privacy and terms
+  pages (terms now say: free, no purchases or subscriptions).
+- Database: `202612021000_remove_paid_plan.sql` drops the empty
+  `subscriptions` table, `is_premium()` and `challenge_templates.is_premium`
+  (false on all 24). Rehearsed on production and rolled back. Apply only
+  once build 13 is live in both stores, because build 12 still listens to
+  `subscriptions`.
+- The notifications list screen (`modals/notifications`) is removed: nothing
+  in the app opened it, so it was another unreachable screen. Pushes, in-app
+  banners and notification settings are unchanged.
+- The heart (`components/challenges/Heart.tsx`) is deleted. It is no longer
+  the logo and nothing used it after the 17 November "You two are in"
+  redesign.
+
+**Decided by:** user, 2 December 2026.
+
+## Brand name lowercase in the app, 2 December 2026
+
+- Every "Choner" in the app's text is now "choner": onboarding, Home's
+  Pulse card, the notification prompt, the update notice, legal screens,
+  invite messages, permission prompts and the home-screen name in
+  `app.json`. 59 places in 36 files.
+- Not in this build: the invite and First 200 emails sent by the server
+  (`supabase/functions/invite-email`, `register-first-200`) still say
+  "Choner". They change when those functions are redeployed.
+
+**Decided by:** user, 2 December 2026.
+
+## Store screenshots, and photos in the pair mark later, 2 December 2026
+
+- The six App Store screenshots keep the original headlines and use real
+  build 13 screens, captured on staging with demo people and photos.
+- The pair mark on Home stays as drawn in build 13 (two figures, no photos),
+  so the screenshot matches what Apple reviews.
+- **Later, build 14:** show the two partners' real photos inside the pair
+  mark circles, falling back to the figures when there is no photo. Start it
+  only after build 13 is approved. The Home screenshot gets re-captured then.
+
+**Decided by:** user, 2 December 2026.
+
+## Sample accounts deleted from production, 2 December 2026
+
+- Dinesh, with Gayan's approval: delete the sample accounts.
+- Done on production: the 1,470 `sampleNNN@choner.test` accounts deleted
+  (their profiles and rows went with them). 11 real accounts remain,
+  including the reviewer pair Alex and Sam. No real account had a sample
+  partner or a plan with one. The full copy from before is still in
+  `backup_20261201`.
+- Left behind: the 100 shared sample face files in the `avatars` bucket.
+  Nothing points at them now; remove them from the Supabase dashboard
+  (Storage) when convenient.
+- Reviewer pair checked the same day: still partnered, no blocks, first run
+  confirmed for 20 Dec 2026, 6:30 am Colombo. Alex's timezone, set to
+  US/Pacific by the reviewer's sign-in on 19 Nov, put back to Asia/Colombo.
+  It will change again when the reviewer signs in; that is harmless.
+
+**Decided by:** user (Gayan approved), 2 December 2026.

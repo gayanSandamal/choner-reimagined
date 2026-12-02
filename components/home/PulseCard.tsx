@@ -72,7 +72,7 @@ export function PulseCard({ pulse, onOpenDirectory }: { pulse: HomePulse; onOpen
       <View>
         <AppText style={styles.big}>{pulse.people}</AppText>
         <AppText style={styles.headline}>
-          {pulse.people === 1 ? 'person is on Choner right now' : 'people are on Choner right now'}
+          {pulse.people === 1 ? 'person is on choner right now' : 'people are on choner right now'}
         </AppText>
       </View>
 

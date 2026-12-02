@@ -35,7 +35,7 @@ export function UpdateNotice() {
       <AppText style={styles.line}>
         {release.notes?.trim()
           ? release.notes.trim()
-          : "A newer version of Choner is in the store. Updating takes a moment, and your streak comes with you."}
+          : "A newer version of choner is in the store. Updating takes a moment, and your streak comes with you."}
       </AppText>
 
       <View style={styles.actions}>

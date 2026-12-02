@@ -12,9 +12,9 @@ export default function StyleScreen() {
     <OnboardingScaffold
       dot={4}
       step={3}
-      title="How do you want Choner to "
+      title="How do you want choner to "
       titleEmphasis="talk to you?"
-      subtitle="This shapes how Choner supports you and how your partner challenge feels."
+      subtitle="This shapes how choner supports you and how your partner challenge feels."
       reassurance="You can change this any time in your settings."
       footer={
         <Button

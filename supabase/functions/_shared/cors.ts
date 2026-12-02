@@ -16,8 +16,8 @@
 // the next function is not the next outage.
 //
 // Not needed by the server-to-server functions (send-email, send-push,
-// partner-match, cleanup-checkin-photos) or the revenuecat-webhook: no browser
-// calls those, so no preflight is ever sent.
+// partner-match, cleanup-checkin-photos): no browser calls those, so no
+// preflight is ever sent.
 
 // An allowlist, not '*'. Native apps send no Origin header and never preflight,
 // so this only decides which web pages may call these functions from a

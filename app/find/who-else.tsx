@@ -27,7 +27,7 @@ export default function WhoElseScreen() {
   const header = (
     <View style={styles.head}>
       <AppText variant="title">Already on the move.</AppText>
-      <AppText muted>People with a commitment on Choner right now, across every activity.</AppText>
+      <AppText muted>People with a commitment on choner right now, across every activity.</AppText>
       {/* No "Show me here too" switch (#108). Everyone with a commitment is
           listed: get_active_directory() stopped reading show_in_directory, so
           the switch changed nothing. */}

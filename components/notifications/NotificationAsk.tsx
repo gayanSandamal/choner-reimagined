@@ -93,8 +93,8 @@ export function NotificationAsk({
           </AppText>
           <AppText style={styles.body}>
             {searching
-              ? "Choner sends a notification the moment there is a match, and later when your partner checks in or suggests a plan. Nothing else."
-              : `Choner sends a notification when ${who} checks in, suggests a plan, or a match is waiting for your answer. Nothing else.`}
+              ? "choner sends a notification the moment there is a match, and later when your partner checks in or suggests a plan. Nothing else."
+              : `choner sends a notification when ${who} checks in, suggests a plan, or a match is waiting for your answer. Nothing else.`}
           </AppText>
           <Button label="Continue" loading={busy} onPress={onContinue} />
           <Button label="Not now" variant="ghost" disabled={busy} onPress={later} />

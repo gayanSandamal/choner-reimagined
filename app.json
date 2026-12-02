@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Choner",
+    "name": "choner",
     "slug": "choner-mobile",
     "owner": "choner-io",
     "scheme": "choner",
@@ -22,8 +22,8 @@
       "bundleIdentifier": "com.choner.app",
       "buildNumber": "1",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Choner needs access to your photo library to set your profile picture.",
-        "NSCameraUsageDescription": "Choner uses the camera for your check-in photos, scanning your partner's code when you meet, and your profile photo.",
+        "NSPhotoLibraryUsageDescription": "choner needs access to your photo library to set your profile picture.",
+        "NSCameraUsageDescription": "choner uses the camera for your check-in photos, scanning your partner's code when you meet, and your profile photo.",
         "ITSAppUsesNonExemptEncryption": false
       },
       "usesAppleSignIn": false,
@@ -79,8 +79,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choner needs access to your photo library to set your profile picture.",
-          "cameraPermission": "Choner uses the camera for your check-in photos, scanning your partner's code when you meet, and your profile photo.",
+          "photosPermission": "choner needs access to your photo library to set your profile picture.",
+          "cameraPermission": "choner uses the camera for your check-in photos, scanning your partner's code when you meet, and your profile photo.",
           "microphonePermission": false
         }
       ],
@@ -90,7 +90,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Choner uses the camera for your check-in photos, scanning your partner's code when you meet, and your profile photo.",
+          "cameraPermission": "choner uses the camera for your check-in photos, scanning your partner's code when you meet, and your profile photo.",
           "recordAudioAndroid": false
         }
       ],

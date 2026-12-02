@@ -214,7 +214,7 @@ export function heartCopy(i: {
 }
 
 // ---------------------------------------------------------------------------
-// Choner Pulse and Just Happened. Real numbers or nothing: a zero is not a
+// choner Pulse and Just Happened. Real numbers or nothing: a zero is not a
 // moment, and a fabricated count is the kind of thing nobody remembers is
 // fabricated.
 export type HomePulse = {
@@ -297,5 +297,5 @@ export function pulseChips(p: HomePulse | null | undefined): string[] {
 // The line under the Pulse heading. Null when there is nobody to count.
 export function pulseHeadline(p: HomePulse | null | undefined): string | null {
   if (!p || p.people <= 0) return null;
-  return `${p.people} ${plural(p.people, 'person is', 'people are')} on Choner right now`;
+  return `${p.people} ${plural(p.people, 'person is', 'people are')} on choner right now`;
 }

@@ -104,7 +104,6 @@ export interface Database {
           category: string;
           duration_days: number;
           difficulty: string;
-          is_premium: boolean | null;
           sort_order: number | null;
           proof_type: ProofType;
           is_active: boolean;
@@ -130,7 +129,6 @@ export interface Database {
           category: string;
           duration_days?: number;
           difficulty?: string;
-          is_premium?: boolean | null;
           sort_order?: number | null;
           proof_type?: ProofType;
           is_active?: boolean;
@@ -150,7 +148,6 @@ export interface Database {
           category?: string;
           duration_days?: number;
           difficulty?: string;
-          is_premium?: boolean | null;
           sort_order?: number | null;
           proof_type?: ProofType;
           is_active?: boolean;
@@ -627,45 +624,6 @@ export interface Database {
         };
         Relationships: [];
       };
-      subscriptions: {
-        Row: {
-          user_id: string;
-          revenuecat_user_id: string | null;
-          entitlement: string;
-          status: 'active' | 'in_grace_period' | 'in_billing_retry' | 'paused' | 'inactive' | 'expired';
-          product_id: string | null;
-          store: 'app_store' | 'play_store' | 'stripe' | 'promotional' | null;
-          original_purchase_at: string | null;
-          expires_at: string | null;
-          will_renew: boolean | null;
-          updated_at: string;
-        };
-        Insert: {
-          user_id: string;
-          revenuecat_user_id?: string | null;
-          entitlement?: string;
-          status?: 'active' | 'in_grace_period' | 'in_billing_retry' | 'paused' | 'inactive' | 'expired';
-          product_id?: string | null;
-          store?: 'app_store' | 'play_store' | 'stripe' | 'promotional' | null;
-          original_purchase_at?: string | null;
-          expires_at?: string | null;
-          will_renew?: boolean | null;
-          updated_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          revenuecat_user_id?: string | null;
-          entitlement?: string;
-          status?: 'active' | 'in_grace_period' | 'in_billing_retry' | 'paused' | 'inactive' | 'expired';
-          product_id?: string | null;
-          store?: 'app_store' | 'play_store' | 'stripe' | 'promotional' | null;
-          original_purchase_at?: string | null;
-          expires_at?: string | null;
-          will_renew?: boolean | null;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       // What each store is currently serving (202611061000). Read by every
       // client to decide whether to offer the update notice; written only by
       // the service role, so Insert/Update exist for completeness rather than
@@ -856,10 +814,6 @@ export interface Database {
           p_days?: number;
         };
         Returns: { day: string; completions: number }[];
-      };
-      is_premium: {
-        Args: { p_user_id: string };
-        Returns: boolean;
       };
       accept_challenge_invite: {
         Args: { p_token: string };

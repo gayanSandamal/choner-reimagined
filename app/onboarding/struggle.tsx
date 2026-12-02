@@ -16,8 +16,8 @@ export default function StruggleScreen() {
       step={2}
       title="What's stopped you "
       titleEmphasis="before?"
-      subtitle="Be honest. This is how Choner knows where to support you most."
-      // No skip: one tap, and it shapes the tone of everything Choner says.
+      subtitle="Be honest. This is how choner knows where to support you most."
+      // No skip: one tap, and it shapes the tone of everything choner says.
       // Editable later in Edit profile.
       footer={<Button label="Continue" disabled={!struggle} onPress={next} />}
     >

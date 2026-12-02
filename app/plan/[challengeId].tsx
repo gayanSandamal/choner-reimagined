@@ -24,7 +24,7 @@ export default function PlanScreen() {
   const { session } = useSession();
   const profileQ = useProfile(session?.user.id);
   const planQ = usePairPlan(challengeId);
-  // "Choner steps in" is a moment, not a state: shown once between Say Hi and
+  // "choner steps in" is a moment, not a state: shown once between Say Hi and
   // planning, then dismissed for this visit.
   const [introDone, setIntroDone] = useState(false);
 

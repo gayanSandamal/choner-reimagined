@@ -26,7 +26,7 @@ describe('The Pulse', () => {
   it('is headed "The Pulse"', async () => {
     await render(<PulseCard pulse={pulse()} onOpenDirectory={jest.fn()} />);
     expect(screen.getByText('The Pulse')).toBeTruthy();
-    expect(screen.queryByText('Choner Pulse')).toBeNull();
+    expect(screen.queryByText('choner Pulse')).toBeNull();
   });
 
   it('puts the number and the sentence on separate lines, so "now" cannot fall below', async () => {
@@ -34,7 +34,7 @@ describe('The Pulse', () => {
     // sentence's last word wrapped onto a line as tall as the number.
     await render(<PulseCard pulse={pulse()} onOpenDirectory={jest.fn()} />);
     expect(screen.getByText('500')).toBeTruthy();
-    expect(screen.getByText('people are on Choner right now')).toBeTruthy();
+    expect(screen.getByText('people are on choner right now')).toBeTruthy();
   });
 
   it('says "person is" for one', async () => {
@@ -44,7 +44,7 @@ describe('The Pulse', () => {
         onOpenDirectory={jest.fn()}
       />
     );
-    expect(screen.getByText('person is on Choner right now')).toBeTruthy();
+    expect(screen.getByText('person is on choner right now')).toBeTruthy();
   });
 
   it('shows a tile per activity with people, and opens the directory from one', async () => {

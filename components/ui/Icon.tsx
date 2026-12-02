@@ -9,7 +9,7 @@ import { theme } from '@/constants/theme';
 // Every icon is drawn on a 24x24 grid as strokes, not fills, so one path set
 // works at any size and takes its colour from the caller. That is the whole
 // reason this exists: the app shipped 22 emoji, which cannot be recoloured,
-// cannot be sized reliably across platforms, and do not look like Choner.
+// cannot be sized reliably across platforms, and do not look like choner.
 //
 // Shapes are described as data rather than JSX so a new icon is one line here
 // and nothing else. Only the primitives the set actually uses are supported.
