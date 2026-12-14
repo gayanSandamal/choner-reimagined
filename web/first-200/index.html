@@ -33,7 +33,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap">
+<!-- Loaded without blocking the first paint: the page shows in the system font
+     at once and swaps to Poppins when it arrives. Most visitors open this inside
+     Instagram's browser on a phone, where a render-blocking font cost seconds
+     (LCP p75 was 4.5s on 14 Dec 2026). -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"></noscript>
 <style>
   /* ============ design tokens, copied from the real Choner app ============ */
   :root{
@@ -388,6 +393,27 @@
 /* ---------- the one thing to set before deploying ---------- */
 const ENDPOINT = 'https://bkncpybneoqjnkhhchxg.supabase.co/functions/v1/register-first-200';
 
+/* How far people get (added 14 Dec 2026). Each step reached is counted once per
+   page load: no id, no cookie, nothing typed into the form. Read with
+   select step, count(*) from first200_steps group by step.
+   The key is Supabase's publishable key, public by design: it can call this
+   one counting function and cannot read anything. */
+const STEP_URL = 'https://bkncpybneoqjnkhhchxg.supabase.co/rest/v1/rpc/log_first200_step';
+const PUBLIC_KEY = 'sb_publishable_UHTzWcKnbsJ8d3zGIPiC4A_2X6VzS_H';
+const INAPP = (ua => /Instagram/i.test(ua) ? 'instagram' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'facebook' : 'other')(navigator.userAgent || '');
+const stepsSeen = new Set();
+function countStep(step){
+  if (stepsSeen.has(step)) return;
+  stepsSeen.add(step);
+  try {
+    fetch(STEP_URL, {
+      method:'POST', keepalive:true,
+      headers:{'content-type':'application/json', apikey:PUBLIC_KEY},
+      body: JSON.stringify({ p_step:step, p_inapp:INAPP, p_src:new URLSearchParams(location.search).get('src') }),
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 /* Where the page lives, for the referral link. Fixed rather than read from
    location: on a file:// or data: URL origin is the string "null", and at
    .../join/index.html the filename would ride along in every shared link. */
@@ -603,7 +629,7 @@ function normalisePhone(v){
   return d;
 }
 
-function go(id){ S.cur = id; S.submitErr = null; render(); window.scrollTo(0,0); }
+function go(id){ S.cur = id; S.submitErr = null; render(); window.scrollTo(0,0); countStep(id); }
 
 /* ---------- shared pieces ---------- */
 function stepbar(dotId){
@@ -929,7 +955,7 @@ const INTRO = (() => {
   // (its fill ended and the reveal followed); with the glass gone to the ending
   // screen the intro keeps its own. The cascade in CSS adds ~1s on top, so the
   // button is ready at about 2.5s, as before.
-  const REVEAL_AT = 1500;
+  const REVEAL_AT = 500;   // was 1500; cut on 14 Dec 2026 so Instagram visitors see the ask before they swipe away
 
   // One file. MP3 plays everywhere that matters, so the two-format dance the
   // brief described would only add a filename that can 404. If the recording
@@ -953,7 +979,7 @@ const INTRO = (() => {
 
   function makeAudio(){
     const a = new Audio();
-    a.preload = 'auto';
+    a.preload = 'none';   // was 'auto': 54 KB competing with the first paint for a sound most never play
     a.src = SRC;
     a.addEventListener('ended', () => set('done'));
     a.addEventListener('error', () => { broken = true; if (el) el.wrap.hidden = true; });
@@ -1454,6 +1480,7 @@ app.addEventListener('click', e => {
 });
 
 render();
+countStep('welcome');
 </script>
 
 <!-- Cloudflare Web Analytics. Last thing before </body> so it can never delay
