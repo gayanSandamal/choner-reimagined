@@ -1,0 +1,3 @@
+# built pages (run: python -I build.py)
+*/index.html
+*/test.html

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roll Together</title>
+<meta name="claude:search" content="A tilt puzzle prototype for a waitlist page. Two balls roll on one board at the same time, steered by tilting the phone, moving the mouse or dragging, and the player uses the walls to bring both into a glowing meeting ring. Winning merges them into one dot, plays a pronunciation clip and unlocks an apply button and a friend challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F5F2EF;--card:#fff;--ink:#001827;--mut:#6E7F89;--line:#E7E1DB;--grad:linear-gradient(135deg,#FD8302,#FD5B01)}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:22px 20px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:500}
+.mark{font-weight:600;font-size:22px;color:var(--ink);letter-spacing:-.3px}
+.mark i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grad);margin-left:2px}
+h1{font-size:31px;line-height:1.08;font-weight:800;margin:18px 0 6px;letter-spacing:-.6px}
+.sub{color:var(--mut);margin:0;font-size:14px}
+.ch{display:none;background:var(--card);border:1.5px solid #FD8302;border-radius:16px;padding:10px 14px;font-size:14px;font-weight:500;margin-top:10px}
+.ch.on{display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.pips{display:flex;gap:6px}
+.pips span{width:28px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.pips span.on{background:var(--grad)}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}
+.stage{perspective:900px;display:flex;justify-content:center;position:relative}
+.board{width:min(100%,46svh,380px);aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .08s linear;border-radius:26px;box-shadow:0 30px 50px -20px rgba(0,24,39,.35),0 0 0 1.5px var(--line)}
+canvas{display:block;width:100%;height:100%;border-radius:26px;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(245,242,239,.86);border-radius:26px;text-align:center;padding:24px;backdrop-filter:blur(3px)}
+.overlay p{margin:0;font-size:14px;color:var(--mut)}
+.overlay.off{display:none}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--grad);color:#fff;font-weight:700;padding:8px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mut);min-height:44px}
+.link{background:none;border:0;color:var(--mut);font:500 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:999px;font:600 16px Poppins,sans-serif;cursor:pointer;margin-top:10px;padding:0 22px}
+.pri{background:var(--grad);color:#fff}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.overlay .btn{width:auto}
+.btn:focus-visible,.link:focus-visible{outline:3px solid #FD8302;outline-offset:2px}
+.reveal{text-align:center;margin-top:30px}
+.word{font-size:64px;font-weight:600;letter-spacing:-2px;line-height:1}
+.word i{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--grad);margin-left:5px;box-shadow:0 0 30px rgba(253,110,2,.6);animation:drop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{0%{transform:translateY(-160px) scale(2.4)}100%{transform:none}}
+.say{display:flex;align-items:center;gap:14px;margin:26px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 20px 8px 8px;cursor:pointer;font:600 15px Poppins,sans-serif;color:var(--ink)}
+.say span.b{width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 24px rgba(253,110,2,.5)}
+.say.play span.b{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.say svg{width:24px;height:24px}
+.won h2{margin:26px 0 0;font-size:28px;font-weight:800;text-align:center}
+.won p{margin:4px 0 0;color:var(--mut);text-align:center;font-size:15px}
+.spacer{flex:1;min-height:20px}
+.msgbox{display:none;background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;margin-top:10px;border:1.5px dashed var(--line);overflow-wrap:anywhere;white-space:pre-line}
+.mock{background:var(--card);border-radius:22px;border:1.5px solid var(--line);padding:22px;margin-top:22px;color:var(--mut);font-size:14px}
+.mock b{color:var(--ink);display:block;font-size:18px;margin-bottom:4px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="mark">choner<i></i></span><span>The First 200</span></div>
+
+  <section class="screen on" id="s-play">
+    <h1>Bring them together.</h1>
+    <p class="sub" id="how">Tilt your phone to roll both of you into the meeting point. You move at the same time, so use the walls.</p>
+    <div class="ch" id="ch"></div>
+    <div class="bar"><div class="pips" id="pips"><span></span><span></span><span></span></div><div id="clock">0.0s</div></div>
+    <div class="stage"><div class="board" id="board"><canvas id="cv" aria-label="Tilt board with two balls and a meeting ring"></canvas>
+      <div class="overlay" id="ov"><button class="btn pri" id="go" type="button">Start</button><p id="ovp">Hold your phone flat in front of you.</p></div>
+      <div id="toast"></div></div></div>
+    <div class="foot"><span id="mode">Level <b id="ln">1</b> of 3</span><button class="link" id="reset" type="button">Restart level</button></div>
+  </section>
+
+  <section class="screen won" id="s-won">
+    <div class="reveal"><div class="word">choner<i></i></div>
+      <button class="say" id="snd" type="button"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>Hear how it's said</button></div>
+    <h2>You brought them together.</h2>
+    <p id="wonP"></p>
+    <div class="spacer"></div>
+    <button class="btn pri" id="apply" type="button">Apply for a spot</button>
+    <button class="btn sec" id="chal" type="button">Challenge a friend</button>
+    <div class="msgbox" id="msg"></div>
+  </section>
+
+  <section class="screen" id="s-lost">
+    <div class="reveal"><h2 style="font-size:30px;margin:0">So close.</h2><p id="lostP" style="color:var(--mut)"></p></div>
+    <div class="mock"><b>Same three levels.</b>You know the moves now, so the next run will be faster.</div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="again" type="button">Try again</button>
+  </section>
+
+  <section class="screen" id="s-form">
+    <div class="mock"><b>Your signup form opens here.</b>The same steps as today: name and email, then your goal, area, activity and times.</div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="finish" type="button">Finish signup (prototype)</button>
+  </section>
+
+  <section class="screen" id="s-done">
+    <div class="reveal"><h2 style="font-size:32px;margin:0">You're in.</h2><p style="color:var(--mut)">You're one of The First 200. We'll be in touch before choner goes online.</p></div>
+  </section>
+
+  <p class="note">Prototype. <button class="link" id="demo" type="button">Preview what a challenged friend sees</button></p>
+</main>
+<script>
+{
+const AUDIO='__AUDIO__';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),board=$('board');
+const BW=300,BH=400,R=13,RING=31,G=1000;
+const LEVELS=[
+  {balls:[[135,60],[165,60]],ring:[150,350],r:44,walls:[]},
+  {balls:[[60,60],[240,60]],ring:[70,330],walls:[[144,0,12,265]]},
+  {balls:[[45,360],[255,360]],ring:[150,62],walls:[[92,0,12,128],[196,0,12,128],[118,210,64,14],[0,280,70,12],[230,280,70,12]]},
+];
+let L=0,lv,balls=[],tilt={x:0,y:0},inputMode=null,running=false,t0=null,acc=0,hold=0,friend=null,final=0,last=0,base=null,drag=null,keys={},lastBump=0;
+
+function readHash(){const m=location.hash.match(/^#c(\d{2,5})$/);friend=m?+m[1]/10:null;$('ch').classList.toggle('on',friend!==null);
+  $('ch').textContent=friend!==null?`Your friend brought them together in ${friend.toFixed(1)}s. Beat that to unlock your spot.`:'';
+  $('demo').textContent=friend===null?'Preview what a challenged friend sees':'Back to the normal version';}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);}
+function load(i){L=i;lv=LEVELS[i];balls=lv.balls.map(([x,y])=>({x,y,vx:0,vy:0}));hold=0;$('ln').textContent=i+1;
+  [...$('pips').children].forEach((s,k)=>s.classList.toggle('on',k<i));}
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms);}
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+
+/* ---- input: tilt on phones, mouse on computers, drag as the fallback ---- */
+function onOri(e){if(e.beta==null)return;if(base===null)base=e.beta;inputMode='tilt';
+  tilt.x=clamp(e.gamma/22);tilt.y=clamp((e.beta-base)/22);}
+async function startTilt(){
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw 0;}}
+  catch(_){return false;}
+  addEventListener('deviceorientation',onOri);
+  await new Promise(r=>setTimeout(r,700));
+  return inputMode==='tilt';}
+const fine=matchMedia('(pointer:fine)').matches;
+addEventListener('pointermove',e=>{if(inputMode!=='mouse')return;const r=board.getBoundingClientRect();
+  tilt.x=clamp((e.clientX-(r.left+r.width/2))/(r.width*.45));tilt.y=clamp((e.clientY-(r.top+r.height/2))/(r.height*.45));});
+cv.addEventListener('pointerdown',e=>{if(inputMode!=='drag')return;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(inputMode!=='drag'||!drag)return;tilt.x=clamp((e.clientX-drag.x)/70);tilt.y=clamp((e.clientY-drag.y)/70);});
+const endDrag=()=>{if(inputMode==='drag'){drag=null;tilt.x=tilt.y=0;}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){keys[e.key]=1;e.preventDefault();if(!inputMode||inputMode==='mouse')inputMode='keys';}});
+addEventListener('keyup',e=>{keys[e.key]=0;});
+
+$('go').onclick=async()=>{
+  $('go').disabled=true;
+  if(!fine&&await startTilt()){$('how').textContent='Tilt your phone to roll both of you into the meeting point. You move at the same time, so use the walls.';}
+  else if(fine){inputMode='mouse';$('how').textContent='Move your mouse to tilt the board and roll both of you into the meeting point. You move at the same time, so use the walls.';}
+  else{inputMode='drag';$('how').textContent='Drag on the board to tilt it and roll both of you into the meeting point. You move at the same time, so use the walls.';}
+  $('ov').classList.add('off');running=true;t0=performance.now();last=t0;requestAnimationFrame(frame);};
+
+/* ---- physics ---- */
+function collideWall(b,[wx,wy,ww,wh]){const cx=clamp(b.x,wx,wx+ww),cy=clamp(b.y,wy,wy+wh);let dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy);
+  if(d>=R)return;if(d===0){dx=0;dy=-1;d=1;}const nx=dx/d,ny=dy/d;b.x=cx+nx*R;b.y=cy+ny*R;const vn=b.vx*nx+b.vy*ny;
+  if(vn<0){b.vx-=1.4*vn*nx;b.vy-=1.4*vn*ny;bump(-vn);}}
+function bump(s){if(s>220&&navigator.vibrate&&performance.now()-lastBump>120){lastBump=performance.now();navigator.vibrate(8);}}
+function physics(dt){
+  if(inputMode==='keys'){tilt.x=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);tilt.y=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);}
+  const [rx,ry]=lv.ring;
+  for(const b of balls){b.vx+=tilt.x*G*dt;b.vy+=tilt.y*G*dt;
+    const dx=rx-b.x,dy=ry-b.y,d=Math.hypot(dx,dy);
+    if(d<(lv.r||RING)){b.vx+=dx*28*dt;b.vy+=dy*28*dt;b.vx*=1-6*dt;b.vy*=1-6*dt;}
+    b.vx*=1-.9*dt;b.vy*=1-.9*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    for(const w of lv.walls)collideWall(b,w);
+    if(b.x<R){b.x=R;if(b.vx<0){bump(-b.vx);b.vx*=-.4;}} if(b.x>BW-R){b.x=BW-R;if(b.vx>0){bump(b.vx);b.vx*=-.4;}}
+    if(b.y<R){b.y=R;if(b.vy<0){bump(-b.vy);b.vy*=-.4;}} if(b.y>BH-R){b.y=BH-R;if(b.vy>0){bump(b.vy);b.vy*=-.4;}}}
+  const [a,c]=balls,dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);
+  if(d<2*R&&d>0){const nx=dx/d,ny=dy/d,o=(2*R-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;
+    const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const j=-.75*rv;a.vx-=j*nx;a.vy-=j*ny;c.vx+=j*nx;c.vy+=j*ny;}}
+  const inside=balls.every(b=>Math.hypot(b.x-rx,b.y-ry)<(lv.r||RING)-4);
+  hold=inside?hold+dt:0;}
+
+/* ---- drawing ---- */
+function draw(now){const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const k=W/BW;ctx.setTransform(dpr*k,0,0,dpr*k,0,0);
+  const g=ctx.createLinearGradient(0,0,BW,BH);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#F1ECE6');ctx.fillStyle=g;ctx.fillRect(0,0,BW,BH);
+  ctx.strokeStyle='rgba(0,24,39,.05)';ctx.lineWidth=1;for(let x=25;x<BW;x+=25){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,BH);ctx.stroke();}for(let y=25;y<BH;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(BW,y);ctx.stroke();}
+  const [rx,ry]=lv.ring,pulse=1+.06*Math.sin(now/260),glow=Math.min(1,hold/.7);
+  const rg=ctx.createRadialGradient(rx,ry,4,rx,ry,(lv.r||RING)*1.9);rg.addColorStop(0,`rgba(253,110,2,${.22+.3*glow})`);rg.addColorStop(1,'rgba(253,110,2,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(rx,ry,(lv.r||RING)*1.9,0,7);ctx.fill();
+  ctx.strokeStyle='#FD6A02';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.lineDashOffset=-now/40;ctx.beginPath();ctx.arc(rx,ry,(lv.r||RING)*pulse,0,7);ctx.stroke();ctx.setLineDash([]);
+  const sx=-tilt.x*5,sy=-tilt.y*5+4;
+  for(const [x,y,w,h] of lv.walls){ctx.fillStyle='rgba(0,24,39,.18)';rr(x+sx*.6,y+sy*.6,w,h,6);ctx.fill();ctx.fillStyle='#001827';rr(x,y,w,h,6);ctx.fill();}
+  balls.forEach((b,i)=>{ctx.fillStyle='rgba(0,24,39,.22)';ctx.beginPath();ctx.ellipse(b.x+sx,b.y+sy,R,R*.9,0,0,7);ctx.fill();
+    const bg=ctx.createRadialGradient(b.x-4,b.y-5,2,b.x,b.y,R);
+    if(i===0){bg.addColorStop(0,'#FFC07A');bg.addColorStop(.5,'#FD8302');bg.addColorStop(1,'#E04E00');}else{bg.addColorStop(0,'#5A7A93');bg.addColorStop(.5,'#123247');bg.addColorStop(1,'#001827');}
+    ctx.fillStyle=bg;ctx.beginPath();ctx.arc(b.x,b.y,R,0,7);ctx.fill();});
+  ctx.font='600 10px Poppins,sans-serif';ctx.textAlign='center';ctx.fillStyle='#6E7F89';
+  if(L===0&&performance.now()-t0<4000){ctx.fillText('you',balls[0].x,balls[0].y-R-6);ctx.fillText('them',balls[1].x,balls[1].y-R-6);}
+  board.style.transform=`rotateX(${-tilt.y*9}deg) rotateY(${tilt.x*9}deg)`;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+
+/* ---- loop ---- */
+let merging=0;
+function frame(now){if(!running)return;let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!merging){let n=4;while(n--)physics(dt/4);$('clock').textContent=((now-t0)/1000).toFixed(1)+'s';
+    if(hold>.6){merging=now;if(navigator.vibrate)navigator.vibrate([20,40,30]);}}
+  else{const f=Math.min(1,(now-merging)/600);const [rx,ry]=lv.ring;for(const b of balls){b.x+=(rx-b.x)*f*.25;b.y+=(ry-b.y)*f*.25;}
+    if(f>=1){merging=0;if(L<2){toast(['Together. 2 more.','Together. 1 more.'][L],1000);load(L+1);}else return finish(now);}}
+  draw(now);requestAnimationFrame(frame);}
+function finish(now){running=false;final=(now-t0)/1000;$('clock').textContent=final.toFixed(1)+'s';board.style.transform='';
+  if(friend!==null&&final>=friend){$('lostP').textContent=`${final.toFixed(1)}s. You were ${(final-friend).toFixed(1)}s behind your friend's ${friend.toFixed(1)}s.`;show('s-lost');return;}
+  $('wonP').textContent=friend===null?`In ${final.toFixed(1)}s. Your spot is unlocked.`:`${final.toFixed(1)}s. You beat your friend by ${(friend-final).toFixed(1)}s.`;
+  show('s-won');}
+function restart(){load(0);running=false;merging=0;$('clock').textContent='0.0s';$('ov').classList.remove('off');$('go').disabled=false;show('s-play');draw(performance.now());}
+
+let audio=null;
+$('snd').onclick=()=>{if(!audio){audio=new Audio(AUDIO);audio.onended=()=>$('snd').classList.remove('play');}
+  if(!audio.paused){audio.pause();audio.currentTime=0;$('snd').classList.remove('play');return;}
+  audio.currentTime=0;audio.play().then(()=>$('snd').classList.add('play')).catch(()=>{});};
+$('chal').onclick=()=>{const t=`We met in ${final.toFixed(1)}s on choner. Bet you can't bring them together faster. Beat me and you're in: join.choner.io/#c${Math.round(final*10)}`;
+  const b=$('msg');b.style.display='block';b.textContent=t;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied. Paste it to a friend:\n'+t;},()=>{});};
+$('apply').onclick=()=>show('s-form');$('finish').onclick=()=>show('s-done');$('again').onclick=restart;
+$('reset').onclick=()=>{balls=lv.balls.map(([x,y])=>({x,y,vx:0,vy:0}));hold=0;};
+$('demo').onclick=()=>{location.hash=friend===null?'c300':'';};
+addEventListener('hashchange',()=>{readHash();restart();});
+if(fine)$('ovp').textContent='You steer with your mouse. Arrow keys work too.';
+readHash();load(0);new ResizeObserver(()=>draw(performance.now())).observe(cv);
+}
+</script>
+</body>
+</html>

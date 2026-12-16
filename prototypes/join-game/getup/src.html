@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get Up &amp; Go</title>
+<meta name="claude:search" content="A reflex game prototype for a waitlist page. Three stages test reaction time: switch off a ringing alarm, tap only when your partner's text arrives among distracting notifications, and start a race on GO without a false start. The runner then reaches a waiting partner, the brand name is spoken, an invitation shows the reaction time, and signup is framed as meeting your match, with a friend challenge and a crew board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F5F2EF;--card:#fff;--ink:#001827;--mut:#6E7F89;--line:#E7E1DB;--o:#FD8302;--grad:linear-gradient(135deg,#FD8302,#FD5B01)}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:20px 20px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:500}
+.mark{font-weight:600;font-size:22px;color:var(--ink);letter-spacing:-.3px}
+.mark i,.word i{display:inline-block;border-radius:50%;background:var(--grad)}
+.mark i{width:8px;height:8px;margin-left:2px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 4px}
+.steps div{font-size:11px;font-weight:600;color:var(--mut);text-align:center}
+.steps div::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:5px;transition:background .3s}
+.steps div.done::before{background:var(--grad)}
+.steps div.now{color:var(--ink)}
+.steps div.now::before{background:linear-gradient(90deg,#FD8302 0 40%,var(--line) 40%);animation:now 1.2s ease-in-out infinite alternate}
+@keyframes now{to{background-position:0 0;filter:brightness(1.15)}}
+h1{font-size:30px;line-height:1.08;font-weight:800;margin:14px 0 6px;letter-spacing:-.6px}
+.sub{color:var(--mut);margin:0;font-size:14px}
+.ch{display:none;background:var(--card);border:1.5px solid var(--o);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:500;margin-top:10px}
+.ch.on{display:block}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex;animation:fin .45s ease}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.box{position:relative;width:min(100%,50svh,380px);aspect-ratio:3/4;margin:14px auto 0;border-radius:26px;overflow:hidden;background:#0B1A2A;box-shadow:0 30px 50px -22px rgba(0,24,39,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.scene svg{width:100%;height:100%;display:block}
+#say{min-height:46px;text-align:center;font-weight:600;font-size:15px;margin-top:12px}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:rgba(0,24,39,.55);color:#fff}
+.overlay.off{display:none}
+.overlay p{margin:0;font-size:14px;color:#D5DEE6;max-width:260px}
+.big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-weight:800;font-size:54px;color:#fff;letter-spacing:-1px;text-shadow:0 6px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .15s}
+.big.on{opacity:1}
+.big small{font-size:22px;font-weight:700;margin-left:4px}
+.flashO{position:absolute;inset:0;background:var(--grad);opacity:0;pointer-events:none}
+.ring .flashO{animation:ringf .22s steps(2) infinite}
+@keyframes ringf{50%{opacity:.85}}
+.ring #phone{animation:shake .08s infinite}
+@keyframes shake{25%{transform:translate(-2px,1px) rotate(-6deg)}75%{transform:translate(2px,-1px) rotate(6deg)}}
+#phone{transform-box:fill-box;transform-origin:center}
+.ring #phscr{fill:#FD8302}
+/* text stage */
+#s2{background:linear-gradient(#0E2233,#06121C)}
+.lock{position:absolute;top:26px;left:0;right:0;text-align:center;color:#fff}
+.lock b{display:block;font-size:52px;font-weight:600;letter-spacing:-1px;line-height:1}
+.lock span{font-size:13px;color:#9FB2C2}
+#notifs{position:absolute;top:112px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px}
+.nt{display:flex;gap:10px;align-items:center;background:rgba(245,242,239,.94);border-radius:16px;padding:10px 12px;animation:drop .28s cubic-bezier(.2,1.2,.4,1)}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.nt i{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:700;font-size:14px}
+.nt b{display:block;font-size:13px;line-height:1.2}
+.nt span{font-size:13px;color:#44535C;line-height:1.25}
+.nt.me{background:#fff;box-shadow:0 0 0 2px #FD8302}
+.nt.me i{background:var(--grad);border-radius:50%}
+.nt.old{opacity:.55;transform:scale(.97)}
+/* run */
+#runner,#mover{transition:transform 1.3s cubic-bezier(.45,.05,.4,1)}
+.wave{transform-box:fill-box;transform-origin:0% 100%;animation:wave .6s ease-in-out infinite alternate}
+@keyframes wave{to{transform:rotate(-25deg)}}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:999px;font:600 16px Poppins,sans-serif;cursor:pointer;margin-top:10px;padding:0 22px}
+.pri{background:var(--grad);color:#fff}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.overlay .btn{width:auto}
+.btn:focus-visible,.link:focus-visible,.chip:focus-visible{outline:3px solid #FD8302;outline-offset:2px}
+.spacer{flex:1;min-height:18px}
+/* reveal */
+.reveal{text-align:center;margin-top:18px}
+.tag{font-size:15px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.word{font-size:58px;font-weight:600;letter-spacing:-2px;line-height:1}
+.word i{width:18px;height:18px;margin-left:5px;box-shadow:0 0 30px rgba(253,110,2,.6);animation:dot .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dot{0%{transform:translateY(-120px) scale(2)}100%{transform:none}}
+.say{display:flex;align-items:center;gap:14px;margin:18px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 20px 8px 8px;cursor:pointer;font:600 15px Poppins,sans-serif;color:var(--ink)}
+.say span.b{width:46px;height:46px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 24px rgba(253,110,2,.5)}
+.say.play span.b{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.say svg{width:24px;height:24px}
+.ticket{position:relative;margin-top:22px;background:#001827;color:#fff;border-radius:24px;padding:20px 22px;overflow:hidden}
+.ticket::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--grad);opacity:.9}
+.ticket small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB2C2;font-weight:600}
+.ticket .no{font-size:22px;font-weight:700;margin:2px 0 12px;position:relative;z-index:1}
+.ticket .ms{font-size:44px;font-weight:800;line-height:1;letter-spacing:-1px}
+.ticket .ms em{font-style:normal;font-size:18px;margin-left:4px;color:#FDB45C}
+.ticket .tier{font-weight:600;color:#FDB45C;margin-top:4px}
+.ticket .split{display:flex;gap:14px;margin-top:12px;font-size:12px;color:#9FB2C2}
+.ticket .split b{display:block;color:#fff;font-size:15px}
+.lead{font-size:17px;font-weight:600;text-align:center;margin:18px 0 0}
+/* form */
+.field{margin-top:14px}
+.field label,.field .lab{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font:500 16px Poppins,sans-serif;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--o)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:500 14px Poppins,sans-serif;color:var(--ink);cursor:pointer;min-height:42px}
+.chip[aria-pressed=true]{background:#001827;color:#fff;border-color:#001827}
+.badge{display:inline-block;background:#FFF1E2;color:#B34700;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:6px}
+.err{color:#C0392B;font-size:13px;margin-top:6px;min-height:18px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+.link{background:none;border:0;color:var(--mut);font:500 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.crew{background:#fff;border-radius:20px;border:1.5px solid var(--line);padding:14px 16px;margin-top:18px}
+.crew h3{margin:0 0 8px;font-size:15px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row .n{width:22px;font-weight:700;color:var(--mut)}
+.row .who{flex:1;font-weight:600}
+.row.me{color:#B34700}
+.row.empty{color:var(--mut);font-style:italic}
+.msgbox{display:none;background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;margin-top:10px;border:1.5px dashed var(--line);overflow-wrap:anywhere;white-space:pre-line}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="mark">choner<i></i></span><span>The First 200</span></div>
+  <div class="steps" id="steps"><div>Alarm</div><div>Text</div><div>Start line</div><div>Meet</div></div>
+
+  <section class="screen on" id="s-play">
+    <h1 id="h1">Who's waiting for you?</h1>
+    <p class="sub" id="sub">3 quick reflex tests, then you meet them. Tap the screen as fast as you can.</p>
+    <div class="ch" id="ch"></div>
+    <div class="box" id="box">
+      <div class="scene on" id="s1"><svg viewBox="0 0 300 400" aria-label="A dark bedroom with a phone on the nightstand">
+        <rect width="300" height="400" fill="#0B1A2A"/>
+        <rect x="30" y="40" width="96" height="116" rx="6" fill="#132B44"/><line x1="78" y1="40" x2="78" y2="156" stroke="#0B1A2A" stroke-width="4"/>
+        <circle cx="104" cy="74" r="14" fill="#F5F2EF"/><circle cx="110" cy="70" r="12" fill="#132B44"/>
+        <text x="170" y="120" fill="#5E7A93" font-family="Poppins" font-size="18" font-weight="600">z z z</text>
+        <rect x="18" y="250" width="200" height="70" rx="12" fill="#1D3A58"/><rect x="28" y="232" width="66" height="28" rx="12" fill="#2A4D70"/>
+        <path d="M90 252 Q140 222 214 246 L218 300 L90 300 Z" fill="#244668"/>
+        <rect x="232" y="276" width="52" height="60" rx="6" fill="#16324D"/>
+        <g id="phone"><rect x="242" y="258" width="32" height="16" rx="4" fill="#0E2233"/><rect id="phscr" x="245" y="261" width="26" height="10" rx="2" fill="#1C3A55"/></g>
+        <rect x="0" y="336" width="300" height="64" fill="#091521"/>
+      </svg></div>
+      <div class="scene" id="s2"><div class="lock"><b>5:58</b><span>Saturday morning</span></div><div id="notifs"></div></div>
+      <div class="scene" id="s3"><svg viewBox="0 0 300 400" aria-label="A running track at sunrise">
+        <rect width="300" height="400" fill="#FBE3C4"/><circle cx="226" cy="150" r="34" fill="#FDB45C"/><circle cx="226" cy="150" r="54" fill="#FDB45C" opacity=".25"/>
+        <rect y="214" width="300" height="40" fill="#F1CFA8"/>
+        <rect y="254" width="300" height="146" fill="#C8643B"/>
+        <g stroke="#F5E6D8" stroke-width="2" opacity=".7"><line x1="0" y1="290" x2="300" y2="290"/><line x1="0" y1="340" x2="300" y2="340"/></g>
+        <line x1="74" y1="254" x2="74" y2="400" stroke="#fff" stroke-width="4"/>
+        <circle cx="250" cy="282" r="26" fill="#FD8302" opacity=".25"/>
+        <g id="partner" transform="translate(250,312)" stroke="#001827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <polyline points="-6,0 -2,-30"/><polyline points="6,0 2,-30"/><line x1="0" y1="-30" x2="0" y2="-56"/><polyline points="0,-52 -10,-34"/>
+          <polyline class="wave" points="0,-52 12,-66 16,-80"/><circle cx="0" cy="-67" r="9" fill="#001827" stroke="none"/></g>
+        <g id="runner" transform="translate(60,312)"><g id="mover" stroke="#FD5B01" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <g id="pCrouch"><polyline points="-22,0 -10,-14 -6,-22"/><polyline points="6,0 14,-14 -6,-22"/><line x1="-6" y1="-22" x2="14" y2="-30"/><line x1="14" y1="-30" x2="16" y2="0"/><circle cx="24" cy="-33" r="8" fill="#FD5B01" stroke="none"/></g>
+          <g id="pRunA" style="display:none"><polyline points="-12,0 -4,-16 0,-30"/><polyline points="16,-4 12,-18 0,-30"/><line x1="0" y1="-30" x2="6" y2="-54"/><polyline points="6,-50 -8,-40"/><polyline points="6,-50 18,-40 22,-48"/><circle cx="9" cy="-64" r="9" fill="#FD5B01" stroke="none"/></g>
+          <g id="pRunB" style="display:none"><polyline points="10,0 4,-16 0,-30"/><polyline points="-14,-6 -8,-18 0,-30"/><line x1="0" y1="-30" x2="6" y2="-54"/><polyline points="6,-50 18,-42"/><polyline points="6,-50 -6,-40 -10,-48"/><circle cx="9" cy="-64" r="9" fill="#FD5B01" stroke="none"/></g>
+        </g></g>
+        <circle id="mergeDot" cx="240" cy="286" r="0" fill="#FD6A01"/>
+        <text id="cue3" x="150" y="120" text-anchor="middle" fill="#001827" font-family="Poppins" font-size="44" font-weight="800"></text>
+      </svg></div>
+      <div class="flashO"></div>
+      <div class="big" id="big"></div>
+      <div class="overlay" id="ov"><button class="btn pri" id="go" type="button">Start</button><p id="ovp">Stage 1: when the alarm rings, tap anywhere to switch it off.</p></div>
+    </div>
+    <div id="say" aria-live="polite"></div>
+  </section>
+
+  <section class="screen" id="s-lost">
+    <div class="reveal"><h1 style="margin-top:22px">So close.</h1><p class="sub" id="lostP"></p></div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="again" type="button">Try again</button>
+  </section>
+
+  <section class="screen" id="s-reveal">
+    <div class="reveal"><div class="tag">Meet &amp; Move.</div><div class="word">choner<i></i></div>
+      <button class="say" id="snd" type="button"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>Hear how it's said</button></div>
+    <div class="ticket"><small>Founding member invitation</small><div class="no" id="inv"></div>
+      <small>Your reaction time</small><div class="ms" id="tms"></div><div class="tier" id="tier"></div>
+      <div class="split" id="split"></div></div>
+    <p class="lead" id="lead">Someone near you moves at your speed. Let's find them.</p>
+    <div class="spacer"></div>
+    <button class="btn pri" id="meet" type="button">Meet them</button>
+  </section>
+
+  <section class="screen" id="s-form">
+    <h1 style="font-size:26px">Who's waiting for you?</h1>
+    <p class="sub">Tell us when and where you move, and we'll find them.</p>
+    <div class="ch" id="ch2"></div>
+    <div class="field"><label for="fn">First name</label><input id="fn" autocomplete="given-name" placeholder="Dinesh"></div>
+    <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div class="field"><span class="lab">When do you like to move?</span><div class="chips" data-multi="1" id="when"><button class="chip" type="button">Early morning</button><button class="chip" type="button">Evening</button><button class="chip" type="button">Weekends</button></div></div>
+    <div class="field"><label for="where">Where?</label><input id="where" placeholder="Rajagiriya"></div>
+    <div class="field"><span class="lab">Your speed <span class="badge" id="rx"></span></span><div class="chips" id="speed"><button class="chip" type="button">Walk</button><button class="chip" type="button">Jog</button><button class="chip" type="button">Run</button></div></div>
+    <div class="err" id="err"></div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="find" type="button">Find who's waiting for me</button>
+    <p class="note">Prototype: nothing you type here is sent. On the live page these are your current signup questions, reworded.</p>
+  </section>
+
+  <section class="screen" id="s-done">
+    <div class="reveal"><h1 style="margin-top:18px" id="doneH">You're in.</h1><p class="sub" id="doneP"></p></div>
+    <div class="crew"><h3>Your crew</h3><div id="crew"></div></div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="bring" type="button">Bring your partner</button>
+    <div class="msgbox" id="msg"></div>
+  </section>
+
+  <p class="note">Prototype. <button class="link" id="demo" type="button">Preview what a challenged friend sees</button></p>
+</main>
+<script>
+{
+const AUDIO='__AUDIO__',INV=42; /* placeholder: the live page uses the real registration count */
+const $=id=>document.getElementById(id),box=$('box'),big=$('big');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let friend=null,losses=0,times=[],avg=0,onTap=null,AC=null,alarmNodes=[];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);}
+function steps(done,now){[...$('steps').children].forEach((d,k)=>{d.className=k<done?'done':k===now?'now':'';});}
+function scene(n){['s1','s2','s3'].forEach((id,k)=>$(id).classList.toggle('on',k===n));}
+function say(t){$('say').textContent=t;}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+const tier=ms=>ms<250?'Lightning fast':ms<320?'Quick':ms<420?'Sharp':'Steady';
+/* ---- sound, made in code ---- */
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();}catch(e){AC=null;}}
+function beep(f,d,type='sine',vol=.25,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);return o;}
+function alarm(){if(!AC)return;alarmNodes=[];for(let i=0;i<14;i++){alarmNodes.push(beep(i%2?740:988,.11,'square',.12,i*.13));}}
+function stopAlarm(){alarmNodes.forEach(o=>{try{o.stop();}catch(e){}});alarmNodes=[];}
+/* ---- taps: pointerdown is the fastest signal a phone gives ---- */
+box.addEventListener('pointerdown',e=>{if(e.target.closest('#ov'))return;e.preventDefault();if(onTap){const f=onTap;f(performance.now());}});
+async function flashMs(ms){big.innerHTML=`${Math.round(ms)}<small>ms</small>`;big.classList.add('on');await sleep(900);big.classList.remove('on');}
+async function oops(t){onTap=null;big.innerHTML=`<span style="font-size:26px;text-align:center;padding:0 24px">${t}</span>`;big.classList.add('on');vib(120);beep(160,.3,'sawtooth',.15);await sleep(1500);big.classList.remove('on');}
+/* ---- stage 1: the alarm ---- */
+function stageAlarm(){return new Promise(res=>{scene(0);say('Wait for the alarm...');let rung=0,cue=0;
+  const t=setTimeout(()=>{rung=1;cue=performance.now();box.classList.add('ring');alarm();vib([300,100,300,100,300]);say('Tap!');},1600+Math.random()*2600);
+  onTap=async now=>{if(!rung||now-cue<100){clearTimeout(t);box.classList.remove('ring');stopAlarm();await oops('Too early.<br>Wait for the alarm.');return res(stageAlarm());}
+    onTap=null;stopAlarm();box.classList.remove('ring');vib(0);res(now-cue);};});}
+/* ---- stage 2: the text ---- */
+const DECOYS=[['Streaming','Episode 4 starts in 5 seconds','#7A4FD8'],['Food delivery','50% off pizza. Tonight only.','#D8457A'],['Bed','Just 5 more minutes?','#4F6BD8'],['Weather','Looks like rain later.','#3A8DB5'],['Group chat','42 new messages','#2E9E6A'],['Snooze','Alarm snoozed for 10 minutes','#8A8F98']];
+function notif(d,me){const n=document.createElement('div');n.className='nt'+(me?' me':'');n.innerHTML=`<i style="background:${me?'':d[2]}">${me?'':d[0][0]}</i><div><b></b><span></span></div>`;n.querySelector('b').textContent=me?'Your partner':d[0];n.querySelector('span').textContent=me?"I'm here. Where are you?":d[1];
+  const list=$('notifs');[...list.children].forEach(c=>c.classList.add('old'));list.prepend(n);while(list.children.length>4)list.lastChild.remove();beep(1320,.09,'sine',.18);beep(1760,.08,'sine',.12,.07);vib(40);}
+function stageText(){return new Promise(res=>{scene(1);$('notifs').innerHTML='';say('Tap only when your partner texts you.');let live=1,cue=0;const timers=[];
+  const deck=[...DECOYS].sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*3));let at=900;
+  deck.forEach(d=>{timers.push(setTimeout(()=>live&&notif(d,0),at));at+=800+Math.random()*700;});
+  timers.push(setTimeout(()=>{if(!live)return;notif(null,1);cue=performance.now();},at));
+  onTap=async now=>{if(!cue||now-cue<100){live=0;timers.forEach(clearTimeout);await oops("That's an excuse.<br>Wait for your partner.");return res(stageText());}onTap=null;live=0;res(now-cue);};});}
+/* ---- stage 3: the start line ---- */
+let runIv=0;
+function pose(p){['pCrouch','pRunA','pRunB'].forEach(id=>$(id).style.display=id===p?'':'none');}
+function stageStart(){return new Promise(res=>{scene(2);pose('pCrouch');$('mover').style.transform='';$('cue3').textContent='';say('Tap the moment it says GO.');let go=0,cue=0;const timers=[];
+  timers.push(setTimeout(()=>{$('cue3').textContent='Ready...';beep(520,.15,'sine',.2);},600));
+  timers.push(setTimeout(()=>{$('cue3').textContent='Set...';beep(520,.15,'sine',.2);},1700));
+  timers.push(setTimeout(()=>{go=1;cue=performance.now();$('cue3').textContent='GO!';$('cue3').setAttribute('fill','#FD5B01');beep(1046,.35,'square',.18);vib(80);},2900+Math.random()*2200));
+  onTap=async now=>{if(!go||now-cue<100){timers.forEach(clearTimeout);$('cue3').textContent='';await oops('False start.<br>Back to the line.');$('cue3').setAttribute('fill','#001827');return res(stageStart());}
+    onTap=null;$('cue3').setAttribute('fill','#001827');res(now-cue);};});}
+/* ---- the run into the meeting ---- */
+async function runToMeet(){$('cue3').textContent='';let k=0;runIv=setInterval(()=>pose(k++%2?'pRunA':'pRunB'),110);$('mover').style.transform='translateX(160px)';await sleep(1350);clearInterval(runIv);pose('pRunA');
+  say("They're here.");const dot=$('mergeDot');for(let i=0;i<=20;i++){dot.setAttribute('r',i*1.6);await sleep(16);}
+  $('runner').style.opacity=0;$('partner').style.opacity=0;beep(660,.18,'sine',.2);beep(990,.3,'sine',.18,.12);vib([30,40,60]);await sleep(500);}
+/* ---- game flow ---- */
+const STAGES=[stageAlarm,stageText,stageStart],HINTS=['Stage 1: when the alarm rings, tap anywhere to switch it off.','',''];
+async function play(){$('ov').classList.add('off');audio();times=[];
+  for(let i=0;i<3;i++){steps(i,i);const ms=await STAGES[i]();times.push(Math.round(ms));say('');await flashMs(ms);}
+  steps(3,3);await runToMeet();avg=Math.round(times.reduce((a,b)=>a+b,0)/3);
+  const close=friend&&losses>=2&&avg<=friend.t+50;
+  if(friend&&!(avg<friend.t||close)){losses++;$('lostP').textContent=`${avg} ms. ${friend.name} got ${friend.t} ms, so you were ${avg-friend.t} ms behind.`+(losses>=2?` From now on, coming within 50 ms of ${friend.name} counts.`:' Again, you know the moves now.');show('s-lost');return;}
+  reveal();}
+function reveal(){$('inv').textContent=`#${INV} of 200`;$('tms').innerHTML=`${avg}<em>ms</em>`;$('tier').textContent=tier(avg)+'.';
+  $('split').innerHTML=['Alarm','Text','Start'].map((l,k)=>`<div>${l}<b>${times[k]} ms</b></div>`).join('');
+  $('lead').textContent=friend?`${friend.name} is waiting for you. Claim your spot and you two get matched first.`:"Someone near you moves at your speed. Let's find them.";
+  show('s-reveal');}
+function reset(){onTap=null;stopAlarm();box.classList.remove('ring');scene(0);steps(0,0);say('');big.classList.remove('on');$('ov').classList.remove('off');
+  $('runner').style.opacity=1;$('partner').style.opacity=1;$('mergeDot').setAttribute('r',0);$('mover').style.transform='';pose('pCrouch');}
+$('go').onclick=play;
+$('again').onclick=()=>{reset();show('s-play');$('ovp').textContent=losses>=2?`Coming within 50 ms of ${friend.name} counts now.`:HINTS[0];};
+/* ---- voice clip, before the form ---- */
+let au=null;$('snd').onclick=()=>{if(!au){au=new Audio(AUDIO);au.onended=()=>$('snd').classList.remove('play');}
+  if(!au.paused){au.pause();au.currentTime=0;$('snd').classList.remove('play');return;}au.currentTime=0;au.play().then(()=>$('snd').classList.add('play')).catch(()=>{});};
+/* ---- step 4: meet = signup ---- */
+$('meet').onclick=()=>{$('rx').textContent=`Your reflexes: ${avg} ms`;const c2=$('ch2');c2.classList.toggle('on',!!friend);c2.textContent=friend?`You and ${friend.name} will be matched first.`:'';show('s-form');};
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(!g.dataset.multi)g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');}));
+['fn','em'].forEach(id=>$(id).addEventListener('input',()=>$('err').textContent=''));
+let me='';
+$('find').onclick=()=>{me=$('fn').value.trim();const em=$('em').value.trim();
+  if(!me){$('err').textContent='Add your first name first.';$('fn').focus();return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Add a valid email so we can reach you.';$('em').focus();return;}
+  steps(4,-1);$('doneH').textContent=`You're in, ${me}.`;
+  $('doneP').textContent=friend?`Founding member #${INV} of 200. We'll match you with ${friend.name} first.`:`Founding member #${INV} of 200. We'll match you with someone near you who moves at your speed.`;
+  const rows=[{w:'You',t:avg,me:1}];if(friend)rows.push({w:friend.name,t:friend.t});rows.sort((a,b)=>a.t-b.t);
+  $('crew').innerHTML='';rows.forEach((r,k)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'');d.innerHTML=`<span class="n">${k+1}</span><span class="who"></span><span>${r.t} ms</span>`;d.querySelector('.who').textContent=r.w;$('crew').appendChild(d);});
+  for(let k=rows.length;k<3;k++){const d=document.createElement('div');d.className='row empty';d.innerHTML=`<span class="n">${k+1}</span><span class="who">Open spot: bring a friend</span>`;$('crew').appendChild(d);}
+  show('s-done');};
+$('bring').onclick=async()=>{const name=me.replace(/[^\p{L}' -]/gu,'').slice(0,20);
+  const t=`I'm in on choner. Want to be the one who's waiting for me? Beat my ${avg} ms and we'll be matched first: join.choner.io/#c${avg}-${encodeURIComponent(name)}`;
+  if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
+  const b=$('msg');b.style.display='block';b.textContent=t;try{await navigator.clipboard.writeText(t);b.textContent='Copied. Send it to a friend:\n'+t;}catch(e){}};
+/* ---- challenge links ---- */
+function readHash(){const m=location.hash.match(/^#c(\d{2,4})(?:-(.{1,60}))?$/);let name='Your friend';
+  if(m&&m[2]){try{name=decodeURIComponent(m[2]).replace(/[^\p{L}' -]/gu,'').slice(0,20)||name;}catch(e){}}
+  friend=m?{t:+m[1],name}:null;const c=$('ch');c.classList.toggle('on',!!friend);
+  c.textContent=friend?`${friend.name} is waiting for you. Beat ${friend.t} ms to claim your spot, and you two get matched first.`:'';
+  $('demo').textContent=friend?'Back to the normal version':'Preview what a challenged friend sees';}
+$('demo').onclick=()=>{location.hash=friend?'':'c287-Dinesh';};
+addEventListener('hashchange',()=>{readHash();losses=0;reset();show('s-play');});
+readHash();reset();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's waiting for you?</title>
+<meta name="claude:search" content="A reflex game prototype for a waitlist page with three stages: tap the moment five lights go out, tap as many popping orange dots as possible in ten seconds, and keep track of your partner's dot while six dots shuffle. Finding your partner leads to a meeting animation, a spoken brand name, an invitation showing your reaction time, a signup step framed as meeting your match, and a friend challenge with a crew board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+%CSS%
+.box{background:#fff;box-shadow:0 30px 50px -22px rgba(0,24,39,.3),0 0 0 1.5px var(--line)}
+.overlay{background:rgba(245,242,239,.9);color:var(--ink)}
+.overlay p{color:var(--mut)}
+.big{color:var(--ink);text-shadow:none;font-size:50px;background:rgba(255,255,255,.88);flex-direction:column;line-height:1.05}
+.big small{font-size:20px}
+.big span.l{display:block;font-size:15px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:6px}
+.str{position:absolute;top:0;width:2px;margin-left:-1px;background:#C9D1D7;transition:opacity .15s}
+.hang{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--grad);box-shadow:0 6px 16px rgba(253,91,1,.35)}
+.hang.caught{box-shadow:0 0 0 6px rgba(253,131,2,.2),0 6px 16px rgba(253,91,1,.35)}
+.fallen{position:absolute;width:0;margin-left:-1px;border-left:2px dashed #FDB45C}
+.tag2{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:700;color:#B34700;white-space:nowrap}
+.cue2{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-weight:800;font-size:22px;color:var(--mut)}
+.cue2.go{color:#FD5B01;font-size:26px}
+.cnt{position:absolute;right:16px;top:12px;font-weight:700;font-size:13px;color:var(--mut)}
+.lights{position:absolute;left:0;right:0;top:42%;display:flex;justify-content:center;gap:10px}
+.lights i{width:44px;height:44px;border-radius:50%;border:3px solid #001827;background:#F5F2EF;transition:background .06s,box-shadow .06s}
+.lights i.on{background:var(--grad);border-color:#C84A00;box-shadow:0 0 22px rgba(253,110,2,.75)}
+.cue{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:800;font-size:22px;color:var(--ink)}
+.timer{position:absolute;left:16px;right:16px;top:14px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:none}
+.timer b{display:block;height:100%;width:100%;background:var(--grad);transform-origin:left}
+.hits{position:absolute;right:16px;top:26px;font-weight:700;font-size:14px;display:none}
+.dot{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--grad);box-shadow:0 8px 20px rgba(253,91,1,.4);animation:pop .14s ease-out}
+@keyframes pop{from{transform:scale(.2)}}
+.dot.hit{animation:burst .25s ease-out forwards}
+@keyframes burst{to{transform:scale(1.8);opacity:0}}
+.td{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#001827;transition:transform .5s cubic-bezier(.45,0,.35,1),background .25s,box-shadow .25s}
+.td.them{background:var(--grad);box-shadow:0 0 0 8px rgba(253,131,2,.2),0 0 26px rgba(253,110,2,.6)}
+.td.wrong{background:#B9C2C8}
+.td .lab{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#B34700;white-space:nowrap}
+.you{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--grad);transition:transform .9s cubic-bezier(.5,0,.3,1)}
+.merge{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--grad);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 40px rgba(253,110,2,.7)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="mark">choner<i></i></span><span>The First 200</span></div>
+  <div class="steps" id="steps"><div>Catch</div><div>Warm up</div><div>Find them</div><div>Meet</div></div>
+
+  <section class="screen on" id="s-play">
+    <h1 id="h1">Who's waiting for you?</h1>
+    <p class="sub">3 quick reflex tests, then you meet them.</p>
+    <div class="ch" id="ch"></div>
+    <div class="box" id="box">
+      <div id="stage"></div>
+      <div class="big" id="big"></div>
+      <div class="overlay" id="ov"><button class="btn pri" id="go" type="button">Start</button><p id="ovp">Stage 1: 5 dots will drop one at a time. Tap anywhere to catch each one.</p></div>
+    </div>
+    <div id="say" aria-live="polite"></div>
+  </section>
+%SCREENS%
+<script>
+{
+const AUDIO='__AUDIO__',INV=42; /* placeholder: the live page uses the real registration count */
+const $=id=>document.getElementById(id),box=$('box'),stg=$('stage'),big=$('big');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let friend=null,losses=0,times=[],hits=0,avg=0,onTap=null,AC=null,misses3=0;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);}
+function steps(done,now){[...$('steps').children].forEach((d,k)=>{d.className=k<done?'done':k===now?'now':'';});}
+function say(t){$('say').textContent=t;}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+const tier=ms=>ms<300?'Lightning fast':ms<380?'Quick':ms<480?'Sharp':'Steady';
+const W=()=>box.clientWidth,H=()=>box.clientHeight;
+function el(cls,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;stg.appendChild(d);return d;}
+function place(d,x,y){d.style.transform=`translate(${x}px,${y}px)`;d._x=x;d._y=y;}
+/* ---- sound, made in code ---- */
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();}catch(e){AC=null;}}
+function beep(f,d,type='sine',vol=.22,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+/* ---- taps: pointerdown, with the position inside the game box ---- */
+box.addEventListener('pointerdown',e=>{if(e.target.closest('#ov'))return;e.preventDefault();if(!onTap)return;const r=box.getBoundingClientRect();onTap(performance.now(),e.clientX-r.left,e.clientY-r.top);});
+async function flash(html,ms=950){big.innerHTML=html;big.classList.add('on');await sleep(ms);big.classList.remove('on');}
+async function oops(t){onTap=null;vib(120);beep(160,.3,'sawtooth',.14);await flash(`<span style="font-size:24px;text-align:center;padding:0 24px">${t}</span>`,1500);}
+/* ---- stage 1: catch the drop, 5 dots hanging on strings, one falls at a time ---- */
+function hangers(){const w=W(),out=[];for(let k=0;k<5;k++){const x=w*(.14+k*.18),str=el('str'),d=el('hang');str.style.left=x+'px';str.style.height='70px';place(d,x,92);d._x0=x;d._str=str;out.push(d);}return out;}
+function stageDrop(){return new Promise(res=>{stg.innerHTML='';const cue=el('cue2','Hold...'),cnt=el('cnt','0 / 5'),ds=hangers(),order=[0,1,2,3,4].sort(()=>Math.random()-.5),got=[];
+  say('Tap anywhere to catch each dot as it falls.');const G=2*(H()-150)/(.6*.6);let k=0,fall=null,hold=0,raf=0;
+  function next(){if(k>=5){onTap=null;return res(got.reduce((a,b)=>a+b,0)/5);}cue.textContent='Hold...';cue.className='cue2';
+    hold=setTimeout(drop,900+Math.random()*1700);}
+  function drop(){const d=ds[order[k]];d._str.style.opacity=0;fall={d,t0:performance.now()};cue.textContent='Catch it!';cue.className='cue2 go';beep(520,.06,'triangle',.08);
+    const tick=()=>{if(!fall)return;const t=(performance.now()-fall.t0)/1000,y=92+.5*G*t*t;place(d,d._x0,y);
+      if(y>H()-40){const f=fall;fall=null;missed(f.d);return;}raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+  async function missed(d){onTap=null;await oops('Missed it.<br>Watch closely.');d._str.style.opacity=1;place(d,d._x0,92);onTap=tapH;next();}
+  const tapH=async now=>{if(!fall){clearTimeout(hold);onTap=null;await oops('Too early.<br>Wait for a dot to fall.');onTap=tapH;return next();}
+    const f=fall;fall=null;cancelAnimationFrame(raf);const ms=Math.max(100,now-f.t0),t=ms/1000;place(f.d,f.d._x0,92+.5*G*t*t);f.d.classList.add('caught');
+    const tag=el('tag2',Math.round(ms)+' ms');tag.style.left=f.d._x0+'px';tag.style.top=(92+.5*G*t*t+34)+'px';
+    const span=el('fallen');span.style.left=f.d._x0+'px';span.style.top='92px';span.style.height=(.5*G*t*t)+'px';
+    got.push(ms);k++;cnt.textContent=k+' / 5';beep(880,.08,'sine',.18);vib(25);cue.textContent='Caught!';cue.className='cue2';setTimeout(next,450);};
+  onTap=tapH;next();});}
+/* ---- stage 2: light board, 10 seconds ---- */
+function stageBoard(){return new Promise(async res=>{stg.innerHTML='';const tm=el('timer','<b></b>'),hc=el('hits','0'),bar=tm.firstChild;
+  say('Tap every orange dot as fast as you can.');await flash('Tap the dots<span class="l">10 seconds</span>',1100);
+  tm.style.display=hc.style.display='block';let n=0,sum=0,dot=null,born=0,px=-99,py=-99;const start=performance.now(),D=10000;
+  function spawn(){let x,y,tries=0;do{x=40+Math.random()*(W()-80);y=60+Math.random()*(H()-100);}while(Math.hypot(x-px,y-py)<110&&++tries<20);
+    px=x;py=y;dot=el('dot');place(dot,x,y);born=performance.now();}
+  spawn();
+  const iv=setInterval(()=>{const k=(performance.now()-start)/D;bar.style.transform=`scaleX(${Math.max(0,1-k)})`;
+    if(k>=1){clearInterval(iv);onTap=null;dot&&dot.remove();hits=n;res(n?sum/n:1000);}},30);
+  onTap=(now,x,y)=>{if(!dot)return;if(Math.hypot(x-dot._x,y-dot._y)<44){sum+=now-born;n++;hc.textContent=n;beep(700+Math.min(n,20)*30,.07,'sine',.16);vib(12);
+      const d=dot;d.classList.add('hit');setTimeout(()=>d.remove(),260);dot=null;spawn();}};});}
+/* ---- stage 3: track your partner ---- */
+function slots(){const w=W(),h=H(),cx=[w*.24,w*.5,w*.76],cy=[h*.38,h*.66];const s=[];cy.forEach(y=>cx.forEach(x=>s.push([x,y])));return s;}
+function stageTrack(){return new Promise(async res=>{stg.innerHTML='';const S=slots(),slow=misses3>=2;
+  const dots=S.map((p,k)=>{const d=el('td');place(d,p[0],p[1]);d._s=k;return d;});const them=dots[Math.floor(Math.random()*6)];
+  them.classList.add('them');them.innerHTML='<span class="lab">Your partner</span>';say('Keep your eyes on your partner.');beep(880,.15,'sine',.15);beep(1320,.2,'sine',.12,.12);
+  await sleep(1500);them.classList.remove('them');them.innerHTML='';await sleep(350);
+  const stepMs=slow?720:500,stepsN=slow?5:7;dots.forEach(d=>d.style.transitionDuration=stepMs+'ms');
+  for(let i=0;i<stepsN;i++){const idx=[0,1,2,3,4,5].sort(()=>Math.random()-.5),pairs=slow?[[idx[0],idx[1]]]:[[idx[0],idx[1]],[idx[2],idx[3]]];
+    pairs.forEach(([a,b])=>{const da=dots.find(d=>d._s===a),db=dots.find(d=>d._s===b);da._s=b;db._s=a;place(da,S[b][0],S[b][1]);place(db,S[a][0],S[a][1]);});
+    beep(300+i*40,.05,'triangle',.06);await sleep(stepMs+40);}
+  say('Tap your partner.');const t0=performance.now();
+  onTap=async(now,x,y)=>{let best=null,bd=1e9;dots.forEach(d=>{const q=Math.hypot(x-d._x,y-d._y);if(q<bd){bd=q;best=d;}});if(bd>48)return;onTap=null;
+    if(best!==them){misses3++;best.classList.add('wrong');them.classList.add('them');them.innerHTML='<span class="lab">Here</span>';vib(120);beep(160,.3,'sawtooth',.12);
+      await sleep(900);await flash(`<span style="font-size:24px;text-align:center;padding:0 24px">Not them.<br>Watch again.${misses3>=2?'<span class="l">Slower this time.</span>':''}</span>`,1300);return res(stageTrack());}
+    them.classList.add('them');vib(30);res({ms:Math.max(120,now-t0),them});};});}
+/* ---- the meeting ---- */
+async function meet(them){say("They're here.");dotsFade(them);const you=el('you');place(you,W()/2,H()-40);await sleep(60);
+  you.style.transform=`translate(${them._x}px,${them._y}px)`;await sleep(950);
+  const m=el('merge');m.style.left=them._x+'px';m.style.top=them._y+'px';them.style.opacity=0;you.style.opacity=0;await sleep(20);m.style.transform='scale(4)';
+  beep(660,.18,'sine',.2);beep(990,.3,'sine',.18,.12);vib([30,40,60]);await sleep(800);}
+function dotsFade(keep){stg.querySelectorAll('.td').forEach(d=>{if(d!==keep){d.style.transition='opacity .4s';d.style.opacity=0;}});}
+/* ---- flow ---- */
+async function play(){$('ov').classList.add('off');audio();times=[];hits=0;misses3=0;
+  steps(0,0);const a=await stageDrop();times.push(Math.round(a));say('');await flash(`${Math.round(a)}<small>ms</small><span class="l">average of 5 catches</span>`,1100);
+  steps(1,1);const b=await stageBoard();times.push(Math.round(b));say('');await flash(`${hits} dots<span class="l">${Math.round(b)} ms per dot</span>`,1200);
+  steps(2,2);const c=await stageTrack();times.push(Math.round(c.ms));await flash(`${Math.round(c.ms)}<small>ms</small>`,800);
+  steps(3,3);await meet(c.them);avg=Math.round(times.reduce((x,y)=>x+y,0)/3);
+  const close=friend&&losses>=2&&avg<=friend.t+50;
+  if(friend&&!(avg<friend.t||close)){losses++;$('lostP').textContent=`${avg} ms. ${friend.name} got ${friend.t} ms, so you were ${avg-friend.t} ms behind.`+(losses>=2?` From now on, coming within 50 ms of ${friend.name} counts.`:' Again, you know the moves now.');show('s-lost');return;}
+  reveal();}
+function reveal(){$('inv').textContent=`#${INV} of 200`;$('tms').innerHTML=`${avg}<em>ms</em>`;$('tier').textContent=tier(avg)+'.';
+  $('split').innerHTML=[['Catch',times[0]+' ms'],['Warm up',times[1]+' ms'],['Find them',times[2]+' ms'],['Dots hit',hits]].map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('');
+  $('lead').textContent=friend?`${friend.name} is waiting for you. Claim your spot and you two get matched first.`:"Someone near you moves at your speed. Let's find them.";
+  show('s-reveal');}
+function reset(){onTap=null;stg.innerHTML='';hangers();steps(0,0);say('');big.classList.remove('on');$('ov').classList.remove('off');}
+$('go').onclick=play;
+$('again').onclick=()=>{reset();show('s-play');$('ovp').textContent=losses>=2?`Coming within 50 ms of ${friend.name} counts now.`:'Stage 1: 5 dots will drop one at a time. Tap anywhere to catch each one.';};
+/* ---- voice clip, before the form ---- */
+let au=null;$('snd').onclick=()=>{if(!au){au=new Audio(AUDIO);au.onended=()=>$('snd').classList.remove('play');}
+  if(!au.paused){au.pause();au.currentTime=0;$('snd').classList.remove('play');return;}au.currentTime=0;au.play().then(()=>$('snd').classList.add('play')).catch(()=>{});};
+/* ---- step 4: meet = signup ---- */
+$('meet').onclick=()=>{$('rx').textContent=`Your reflexes: ${avg} ms`;const c2=$('ch2');c2.classList.toggle('on',!!friend);c2.textContent=friend?`You and ${friend.name} will be matched first.`:'';show('s-form');};
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(!g.dataset.multi)g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');}));
+['fn','em'].forEach(id=>$(id).addEventListener('input',()=>$('err').textContent=''));
+let me='';
+$('find').onclick=()=>{me=$('fn').value.trim();const em=$('em').value.trim();
+  if(!me){$('err').textContent='Add your first name first.';$('fn').focus();return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Add a valid email so we can reach you.';$('em').focus();return;}
+  steps(4,-1);$('doneH').textContent=`You're in, ${me}.`;
+  $('doneP').textContent=friend?`Founding member #${INV} of 200. We'll match you with ${friend.name} first.`:`Founding member #${INV} of 200. We'll match you with someone near you who moves at your speed.`;
+  const rows=[{w:'You',t:avg,me:1}];if(friend)rows.push({w:friend.name,t:friend.t});rows.sort((a,b)=>a.t-b.t);
+  $('crew').innerHTML='';rows.forEach((r,k)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'');d.innerHTML=`<span class="n">${k+1}</span><span class="who"></span><span>${r.t} ms</span>`;d.querySelector('.who').textContent=r.w;$('crew').appendChild(d);});
+  for(let k=rows.length;k<3;k++){const d=document.createElement('div');d.className='row empty';d.innerHTML=`<span class="n">${k+1}</span><span class="who">Open spot: bring a friend</span>`;$('crew').appendChild(d);}
+  show('s-done');};
+$('bring').onclick=async()=>{const name=me.replace(/[^\p{L}' -]/gu,'').slice(0,20);
+  const t=`I'm in on choner. Want to be the one who's waiting for me? Beat my ${avg} ms and we'll be matched first: join.choner.io/#c${avg}-${encodeURIComponent(name)}`;
+  if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
+  const b=$('msg');b.style.display='block';b.textContent=t;try{await navigator.clipboard.writeText(t);b.textContent='Copied. Send it to a friend:\n'+t;}catch(e){}};
+/* ---- challenge links ---- */
+function readHash(){const m=location.hash.match(/^#c(\d{2,4})(?:-(.{1,60}))?$/);let name='Your friend';
+  if(m&&m[2]){try{name=decodeURIComponent(m[2]).replace(/[^\p{L}' -]/gu,'').slice(0,20)||name;}catch(e){}}
+  friend=m?{t:+m[1],name}:null;const c=$('ch');c.classList.toggle('on',!!friend);
+  c.textContent=friend?`${friend.name} is waiting for you. Beat ${friend.t} ms to claim your spot, and you two get matched first.`:'';
+  $('demo').textContent=friend?'Back to the normal version':'Preview what a challenged friend sees';}
+$('demo').onclick=()=>{location.hash=friend?'':'c380-Dinesh';};
+addEventListener('hashchange',()=>{readHash();losses=0;reset();show('s-play');});
+readHash();reset();
+}
+</script>
+</body>
+</html>

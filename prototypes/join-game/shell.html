@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%TITLE%</title>
+<meta name="claude:search" content="%SEARCH%">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F5F2EF;--card:#fff;--ink:#001827;--mut:#6E7F89;--line:#E7E1DB;--grad:linear-gradient(135deg,#FD8302,#FD5B01)}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:22px 20px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:500}
+.mark{font-weight:600;font-size:22px;color:var(--ink);letter-spacing:-.3px}
+.mark i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grad);margin-left:2px}
+h1{font-size:31px;line-height:1.08;font-weight:800;margin:18px 0 6px;letter-spacing:-.6px}
+.sub{color:var(--mut);margin:0;font-size:14px}
+.ch{display:none;background:var(--card);border:1.5px solid #FD8302;border-radius:16px;padding:10px 14px;font-size:14px;font-weight:500;margin-top:10px}
+.ch.on{display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;gap:12px}
+.pips{display:flex;gap:6px}
+.pips span{width:28px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.pips span.on{background:var(--grad)}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}
+.stage{perspective:900px;display:flex;justify-content:center;position:relative}
+.box{position:relative;width:min(100%,48svh,380px);border-radius:26px;overflow:hidden;box-shadow:0 30px 50px -22px rgba(0,24,39,.4),0 0 0 1.5px var(--line);transition:transform .12s ease-out}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(245,242,239,.82);text-align:center;padding:24px;backdrop-filter:blur(2px)}
+.overlay p{margin:0;font-size:14px;color:var(--mut);max-width:260px}
+.overlay.off{display:none}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--grad);color:#fff;font-weight:700;padding:8px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mut);min-height:44px;gap:8px}
+.foot b{color:var(--ink)}
+.link{background:none;border:0;color:var(--mut);font:500 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:999px;font:600 16px Poppins,sans-serif;cursor:pointer;margin-top:10px;padding:0 22px}
+.pri{background:var(--grad);color:#fff}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.overlay .btn{width:auto}
+.btn:focus-visible,.link:focus-visible{outline:3px solid #FD8302;outline-offset:2px}
+.reveal{text-align:center;margin-top:26px}
+.tag{font-size:15px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.word{font-size:64px;font-weight:600;letter-spacing:-2px;line-height:1}
+.word i{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--grad);margin-left:5px;box-shadow:0 0 30px rgba(253,110,2,.6);animation:drop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{0%{transform:translateY(-120px) scale(2)}100%{transform:none}}
+.say{display:flex;align-items:center;gap:14px;margin:26px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 20px 8px 8px;cursor:pointer;font:600 15px Poppins,sans-serif;color:var(--ink)}
+.say span.b{width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 24px rgba(253,110,2,.5)}
+.say.play span.b{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.say svg{width:24px;height:24px}
+.won h2{margin:24px 0 0;font-size:28px;font-weight:800;text-align:center}
+.won p{margin:4px 0 0;color:var(--mut);text-align:center;font-size:15px}
+.spacer{flex:1;min-height:20px}
+.msgbox{display:none;background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;margin-top:10px;border:1.5px dashed var(--line);overflow-wrap:anywhere;white-space:pre-line}
+.mock{background:var(--card);border-radius:22px;border:1.5px solid var(--line);padding:22px;margin-top:22px;color:var(--mut);font-size:14px}
+.mock b{color:var(--ink);display:block;font-size:18px;margin-bottom:4px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:12px}
+%CSS%
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="mark">choner<i></i></span><span>The First 200</span></div>
+
+  <section class="screen on" id="s-play">
+    <h1>%H1%</h1>
+    <p class="sub" id="how">%SUB%</p>
+    <div class="ch" id="ch"></div>
+    <div class="bar"><div class="pips" id="pips"><span></span><span></span><span></span></div><div id="clock">0.0s</div></div>
+    <div class="stage"><div class="box" id="box"><canvas id="cv" aria-label="%ARIA%"></canvas>
+      <div class="overlay" id="ov"><button class="btn pri" id="go" type="button">Start</button><p id="ovp">%OVP%</p></div>
+      <div id="toast"></div></div></div>
+    <div class="foot">%FOOT%</div>
+  </section>
+
+  <section class="screen won" id="s-won">
+    <div class="reveal"><div class="tag">Meet &amp; Move.</div><div class="word">choner<i></i></div>
+      <button class="say" id="snd" type="button"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>Hear how it's said</button></div>
+    <h2>%WON%</h2>
+    <p id="wonP"></p>
+    <div class="spacer"></div>
+    <button class="btn pri" id="apply" type="button">Apply for a spot</button>
+    <button class="btn sec" id="chal" type="button">Challenge a friend</button>
+    <div class="msgbox" id="msg"></div>
+  </section>
+
+  <section class="screen" id="s-lost">
+    <div class="reveal"><h2 style="font-size:30px;margin:0">So close.</h2><p id="lostP" style="color:var(--mut)"></p></div>
+    <div class="mock"><b>Same three levels.</b>You know them now, so the next run will go better.</div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="again" type="button">Try again</button>
+  </section>
+
+  <section class="screen" id="s-form">
+    <div class="mock"><b>Your signup form opens here.</b>The same steps as today: name and email, then your goal, area, activity and times.</div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="finish" type="button">Finish signup (prototype)</button>
+  </section>
+
+  <section class="screen" id="s-done">
+    <div class="reveal"><h2 style="font-size:32px;margin:0">You're in.</h2><p style="color:var(--mut)">You're one of The First 200. We'll be in touch before choner goes online.</p></div>
+  </section>
+
+  <p class="note">Prototype. <button class="link" id="demo" type="button">Preview what a challenged friend sees</button></p>
+</main>
+<script>
+{
+const AUDIO='__AUDIO__';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=window.NO2D?null:cv.getContext('2d');
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const fine=matchMedia('(pointer:fine)').matches;
+let friend=null,final=null;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);}
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms);}
+function pips(i){[...$('pips').children].forEach((s,k)=>s.classList.toggle('on',k<i));}
+/* tilt: calibrated to however the phone is held when Start is tapped */
+const tilt={x:0,y:0};let inputMode=null,base=null;
+function onOri(e){if(e.beta==null)return;if(base===null)base={b:e.beta,g:e.gamma};inputMode='tilt';tilt.x=clamp((e.gamma-base.g)/28);tilt.y=clamp((e.beta-base.b)/28);}
+async function startTilt(){if(fine)return false;try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=='granted')throw 0;}}catch(_){return false;}
+  addEventListener('deviceorientation',onOri);await new Promise(r=>setTimeout(r,700));return inputMode==='tilt';}
+%JS%
+/* ---- shared: win, lose, voice clip, challenge ---- */
+function readHash(){const m=location.hash.match(/^#c(\d{1,7}(?:-\d{8})?)$/);friend=m?decodeScore(m[1]):null;$('ch').classList.toggle('on',friend!==null);
+  $('ch').textContent=friend!==null?friendLine(friend):'';$('demo').textContent=friend===null?'Preview what a challenged friend sees':'Back to the normal version';}
+function finishGame(score){final=score;
+  if(friend!==null&&!beats(score,friend)){$('lostP').textContent=lostLine(score,friend);show('s-lost');return;}
+  $('wonP').textContent=friend===null?wonLine(score):beatLine(score,friend);show('s-won');}
+let audio=null;
+$('snd').onclick=()=>{if(!audio){audio=new Audio(AUDIO);audio.onended=()=>$('snd').classList.remove('play');}
+  if(!audio.paused){audio.pause();audio.currentTime=0;$('snd').classList.remove('play');return;}
+  audio.currentTime=0;audio.play().then(()=>$('snd').classList.add('play')).catch(()=>{});};
+$('chal').onclick=()=>{const t=`${shareLine(final)} Beat me and you're in: join.choner.io/#c${encodeScore(final)}`;
+  const b=$('msg');b.style.display='block';b.textContent=t;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied. Paste it to a friend:\n'+t;},()=>{});};
+$('apply').onclick=()=>show('s-form');$('finish').onclick=()=>show('s-done');$('again').onclick=()=>{restart();show('s-play');};
+$('demo').onclick=()=>{location.hash=friend===null?'c'+encodeScore(demoScore):'';};
+addEventListener('hashchange',()=>{readHash();restart();show('s-play');});
+readHash();restart();
+}
+</script>
+</body>
+</html>
