@@ -1,42 +1,40 @@
-<section class="screen" id="s-lost">
-    <div class="reveal"><h1 style="margin-top:22px">So close.</h1><p class="sub" id="lostP"></p></div>
-    <div class="spacer"></div>
-    <button class="btn pri" id="again" type="button">Try again</button>
-  </section>
-
   <section class="screen" id="s-reveal">
-    <div class="reveal"><div class="tag">Meet &amp; Move.</div><div class="word">choner<i></i></div>
-      <button class="say" id="snd" type="button"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>Hear how it's said</button></div>
-    <div class="ticket"><small>Founding member invitation</small><div class="no" id="inv"></div>
-      <small>Your reaction time</small><div class="ms" id="tms"></div><div class="tier" id="tier"></div>
-      <div class="split" id="split"></div></div>
-    <p class="lead" id="lead">Someone near you moves at your speed. Let's find them.</p>
-    <div class="spacer"></div>
-    <button class="btn pri" id="meet" type="button">Meet them</button>
+    <div class="endw">
+      <div class="elogo"><div class="word" role="button" tabindex="0" aria-label="choner. Tap to hear how it&#39;s said" style="cursor:pointer"><span style="animation-delay:0.35s">c</span><span style="animation-delay:0.41s">h</span><span style="animation-delay:0.47s">o</span><span style="animation-delay:0.53s">n</span><span style="animation-delay:0.59s">e</span><span style="animation-delay:0.65s">r</span><i></i></div><p class="tag">Meet &amp; Move.</p></div>
+      <button class="say sm" type="button" data-say="1"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>Hear how it&#39;s said</button>
+      <div class="board"><div class="bh"><h3>The choner leaderboard</h3><small>Sample players</small></div><div id="board"></div></div>
+      <p class="earned">You earned your place!</p>
+      <button class="btn pri" id="claim" type="button">Reserve my spot</button>
+      <div class="toast" id="toast" aria-live="polite"></div>
+      <p class="built">You're not just joining. You're one of the 200 building choner, so nobody has to move alone.</p>
+    </div>
   </section>
 
   <section class="screen" id="s-form">
-    <h1 style="font-size:26px">Who's waiting for you?</h1>
-    <p class="sub">Tell us when and where you move, and we'll find them.</p>
-    <div class="ch" id="ch2"></div>
-    <div class="field"><label for="fn">First name</label><input id="fn" autocomplete="given-name" placeholder="Dinesh"></div>
-    <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@example.com"></div>
-    <div class="field"><span class="lab">When do you like to move?</span><div class="chips" data-multi="1" id="when"><button class="chip" type="button">Early morning</button><button class="chip" type="button">Evening</button><button class="chip" type="button">Weekends</button></div></div>
-    <div class="field"><label for="where">Where?</label><input id="where" placeholder="Rajagiriya"></div>
-    <div class="field"><span class="lab">Your speed <span class="badge" id="rx"></span></span><div class="chips" id="speed"><button class="chip" type="button">Walk</button><button class="chip" type="button">Jog</button><button class="chip" type="button">Run</button></div></div>
-    <div class="err" id="err"></div>
+    <h1 style="font-size:26px">Let's find your people.</h1>
+    <p class="sub">Tell us a little about how you like to move. We'll use this to help you discover people with similar interests.</p>
+    <div class="field"><label for="fn">Your name</label><input id="fn" autocomplete="given-name" placeholder="First name"></div>
+    <div class="field"><label for="em">Your email</label><input id="em" type="email" autocomplete="email" placeholder="Email address"></div>
+    <div class="field"><span class="lab">When do you like to move?</span><div class="chips" data-multi="1" id="when"><button class="chip" type="button" aria-pressed="false">Early mornings</button><button class="chip" type="button" aria-pressed="false">Evenings</button><button class="chip" type="button" aria-pressed="false">Weekends</button></div></div>
+    <div class="field"><label for="where">Where do you usually move?</label><input id="where" autocomplete="address-level2" placeholder="Your area or neighborhood"></div>
+    <div class="field"><span class="lab">What do you enjoy?</span><div class="chips" data-multi="1" id="enjoy"><button class="chip" type="button" aria-pressed="false">Running</button><button class="chip" type="button" aria-pressed="false">Jogging</button><button class="chip" type="button" aria-pressed="false">Walking</button><button class="chip" type="button" aria-pressed="false">Cycling</button><button class="chip" type="button" aria-pressed="false">Workouts</button><button class="chip" type="button" aria-pressed="false">Yoga</button></div></div>
+    <div class="err" id="err" role="alert"></div>
     <div class="spacer"></div>
-    <button class="btn pri" id="find" type="button">Find who's waiting for me</button>
-    <p class="note">Prototype: nothing you type here is sent. On the live page these are your current signup questions, reworded.</p>
+    <button class="btn pri" id="find" type="button">Find my people</button>
+    <p class="note">Prototype: nothing you type here is sent.</p>
   </section>
 
   <section class="screen" id="s-done">
-    <div class="reveal"><h1 style="margin-top:18px" id="doneH">You're in.</h1><p class="sub" id="doneP"></p></div>
-    <div class="crew"><h3>Your crew</h3><div id="crew"></div></div>
+    <div class="reveal"><h1 style="margin-top:18px" id="doneH">You're in.</h1><p class="sub">Welcome to choner.</p></div>
+    <div class="ticket"><small>Founding member</small><div class="ms" id="fm"></div>
+      <p class="tp"><b>You're not just joining choner. You're helping build it.</b></p>
+      <p class="tp">Every person, every connection and every shared commitment makes this community stronger.</p>
+      <p class="tp">We're glad you're part of it.</p></div>
     <div class="spacer"></div>
-    <button class="btn pri" id="bring" type="button">Bring your partner</button>
+    <button class="btn pri" id="bring" type="button">Challenge a friend</button>
     <div class="msgbox" id="msg"></div>
+    <p class="tagline">Better, together.</p>
   </section>
 
-  <p class="note">Prototype. <button class="link" id="demo" type="button">Preview what a challenged friend sees</button></p>
+  <p class="note">Prototype. #42 stands in for the real founding-member number. <button class="link" id="demo" type="button">Preview what a challenged friend sees</button></p>
 </main>

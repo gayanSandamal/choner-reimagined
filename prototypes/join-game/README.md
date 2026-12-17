@@ -7,18 +7,22 @@ None of these are live. Build every page with:
 
 Each folder then has an `index.html` with the voice clip (`web/first-200/choner-welcome.mp3`) embedded.
 
-## Current direction: `reflex/`
+## Current direction: `reflex/` (The Reflex Challenge)
 
-Three reflex stages, then signup framed as meeting your match:
+Three stages. Each opens with a how-to card (with a small looping demo) and a 3, 2, 1, Go countdown:
 
-1. **Catch**: five hanging dots drop one at a time; tap anywhere to catch each.
-2. **Warm up**: tap as many popping dots as you can in 10 seconds.
-3. **Find them**: keep track of your partner's dot while six dots shuffle.
+1. **Catch**: one unscored practice drop, then five hanging dots drop one at a time; tap the moment each drops.
+2. **Quick Fire**: tap as many popping dots as you can in 10 seconds; quick hits in a row build a combo.
+3. **Find them**: follow the glowing dot while six dots shuffle, then tap it.
 
-Then: meeting animation, voice clip, founding-member invitation (#42 is a placeholder for the real count),
-the "Meet" form, "You're in", crew board and "Bring your partner" challenge link (`#c<ms>-<first name>`).
-A challenged friend must beat the sender's time; after two losses, within 50 ms counts.
-Friends who join through the same link get matched with each other first (decided 16 Dec 2026, not built in the app yet).
+Score is points with no maximum: Catch 40 per catch plus up to 60 for speed (minus 10 per early or missed tap),
+Quick Fire 20 per hit plus 5 per combo hit, Find them 300/150/75 by try plus up to 150 for speed.
+Tier cutoffs (Nice run, Sharp work, On fire, Unreal) are provisional until playtests. The score is game performance only, never a matching input.
+
+Then: "You did it." reveal, voice clip, score, sample leaderboard, founding-member invitation, a short signup form,
+"You're in" (#42 is a placeholder for the real number) and a challenge link (`#c<points>-<seed>-<first name>`).
+The friend plays the same sequence (seeded random) and never has to win to sign up. The live page should use opaque challenge IDs instead.
+Friends who join through the same link get matched with each other first (proposed 16 Dec 2026, not confirmed).
 
 ## Earlier prototypes
 
