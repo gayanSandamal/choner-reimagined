@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pair Up</title>
+<meta name="claude:search" content="A prototype puzzle gate for a waitlist page. Players drag routes to connect matching colored dots on three small grids, filling every square without crossing, against a timer. Winning unlocks an invitation and a link to challenge a friend to beat the time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F2EF,#0B1620);--card:light-dark(#fff,#13212C);--ink:light-dark(#001827,#F5F2EF);--mut:light-dark(#6E7F89,#93A3AD);--line:light-dark(#E7E1DB,#24323D);--grad:linear-gradient(135deg,#FD8302,#FD5B01)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:440px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:24px 20px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:500}
+.mark{font-weight:600;font-size:22px;color:var(--ink);letter-spacing:-.3px}
+.mark i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grad);margin-left:2px}
+h1{font-size:32px;line-height:1.08;font-weight:800;margin:22px 0 6px;letter-spacing:-.6px}
+.sub{color:var(--mut);margin:0;font-size:14px}
+.ch{display:none;background:var(--card);border:1.5px solid #FD8302;border-radius:16px;padding:10px 14px;font-size:14px;font-weight:500;margin-top:12px}
+.ch.on{display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}
+.pips{display:flex;gap:6px}
+.pips span{width:28px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.pips span.on{background:var(--grad)}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}
+.boardwrap{position:relative}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;border-radius:22px;background:var(--card);border:1.5px solid var(--line);cursor:pointer}
+canvas:focus-visible{outline:3px solid #FD8302;outline-offset:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--mut);min-height:44px}
+.foot b{color:var(--ink);font-weight:600}
+.link{background:none;border:0;color:var(--mut);font:500 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+#toast{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast span{text-align:center;max-width:86%;font-size:16px!important;background:var(--grad);color:#fff;font-weight:700;padding:10px 22px;border-radius:999px;font-size:18px;box-shadow:0 8px 30px rgba(253,110,2,.45)}
+#toast.on{opacity:1}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+.hero{text-align:center;margin:34px 0 18px}
+.hero .dot{width:72px;height:72px;border-radius:50%;background:var(--grad);margin:0 auto 16px;box-shadow:0 0 44px rgba(253,110,2,.55);animation:pop .6s}
+.hero h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-.5px}
+.hero p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.ticket{background:var(--card);border:1.5px dashed var(--line);border-radius:20px;padding:16px;text-align:center;margin-bottom:8px}
+.ticket small{display:block;color:var(--mut);font-size:12px}
+.ticket strong{font-size:26px;font-weight:800}
+.spacer{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:999px;font:600 16px Poppins,sans-serif;cursor:pointer;margin-top:10px}
+.pri{background:var(--grad);color:#fff}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid #FD8302;outline-offset:2px}
+.msgbox{display:none;background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;margin-top:10px;border:1.5px dashed var(--line);overflow-wrap:anywhere}
+.mock{background:var(--card);border-radius:22px;border:1.5px solid var(--line);padding:22px;margin-top:22px;color:var(--mut);font-size:14px}
+.mock b{color:var(--ink);display:block;font-size:18px;margin-bottom:4px}
+.sound{width:64px;height:64px;border-radius:50%;border:0;background:var(--grad);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 30px rgba(253,110,2,.45)}
+.sound svg{width:28px;height:28px}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="mark">choner<i></i></span><span>The First 200</span></div>
+
+  <section class="screen on" id="s-play">
+    <h1>Pair everyone up.</h1>
+    <p class="sub">Draw a route between each pair of matching dots. Your routes must cover every square, and they can't cross. Solve 3 boards to earn your spot.</p>
+    <div class="ch" id="ch"></div>
+    <div class="bar"><div class="pips" id="pips"><span></span><span></span><span></span></div><div id="clock">0.0s</div></div>
+    <div class="boardwrap"><canvas id="cv" tabindex="0" aria-label="Puzzle board. Drag from a dot to draw a route to its partner."></canvas><div id="toast"><span id="toastT">Paired.</span></div></div>
+    <div class="foot"><span id="hint">Board <b id="bn">1</b> of 3 · <span id="fill">0%</span> filled</span><button class="link" id="clear" type="button">Clear board</button></div>
+  </section>
+
+  <section class="screen" id="s-won">
+    <div class="hero"><div class="dot"></div><h2 id="wonT">You're in.</h2><p id="wonP"></p></div>
+    <div class="ticket"><small>Your invitation</small><strong>#42 of 200</strong><small>Founding member, Colombo</small></div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="apply" type="button">Apply for a spot</button>
+    <button class="btn sec" id="chal1" type="button">Challenge a friend</button>
+    <div class="msgbox" id="msg1"></div>
+  </section>
+
+  <section class="screen" id="s-lost">
+    <div class="hero"><h2>So close.</h2><p id="lostP"></p></div>
+    <div class="mock" id="lostHelp"></div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="again" type="button">Try again</button>
+  </section>
+
+  <section class="screen" id="s-form">
+    <div class="mock"><b>Your signup form opens here.</b>The same steps as today: name and email, then your goal, area, activity and times. Nothing changes in the form itself.</div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="finish" type="button">Finish signup (prototype)</button>
+  </section>
+
+  <section class="screen" id="s-confirm">
+    <div class="hero">
+      <button class="sound" id="snd" type="button" aria-label="Hear how choner is said"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+      <h2>You're in.</h2><p>You're one of The First 200. We'll be in touch before choner goes online.</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn sec" id="chal2" type="button">Challenge a friend</button>
+    <div class="msgbox" id="msg2"></div>
+  </section>
+
+  <p class="note">Prototype. <button class="link" id="demo" type="button">Preview what a challenged friend sees</button></p>
+</main>
+<script>
+{
+const LEVELS=__LEVELS__;
+const AUDIO='__AUDIO__';
+const COLORS=['#FD6A02','#3A7BD5','#2E9E6B','#C2416B','#8A63D2','#D49A00'];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let L=0,lv,paths,active=null,t0=null,elapsed=0,tick=null,friend=null,losses=0,done=false,final=0;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);}
+function readHash(){const m=location.hash.match(/^#c(\d{2,5})$/);friend=m?+m[1]/10:null;
+  $('ch').classList.toggle('on',friend!==null);
+  $('ch').textContent=friend!==null?`Your friend paired everyone up in ${friend.toFixed(1)}s. Beat that to unlock your spot.`:'';
+  $('demo').textContent=friend===null?'Preview what a challenged friend sees':'Back to the normal version';}
+const key=(r,c)=>r*10+c;
+function endpointOf(r,c){for(let i=0;i<lv.pairs.length;i++)for(const e of lv.pairs[i])if(e[0]===r&&e[1]===c)return i;return -1;}
+function ownerOf(r,c){for(let i=0;i<paths.length;i++)if(paths[i].some(x=>x[0]===r&&x[1]===c))return i;return -1;}
+function connected(i){const p=paths[i];if(p.length<2)return false;const a=p[0],b=p[p.length-1],[e1,e2]=lv.pairs[i];
+  return (a[0]===e1[0]&&a[1]===e1[1]&&b[0]===e2[0]&&b[1]===e2[1])||(a[0]===e2[0]&&a[1]===e2[1]&&b[0]===e1[0]&&b[1]===e1[1]);}
+function filled(){let n=0;for(const p of paths)n+=p.length;return n;}
+
+function load(i){L=i;lv=LEVELS[i];paths=lv.pairs.map(()=>[]);active=null;
+  if(friend!==null&&losses>=2){paths[0]=lv.sol[0].map(x=>x.slice());}
+  [...$('pips').children].forEach((s,k)=>s.classList.toggle('on',k<i));$('bn').textContent=i+1;draw();}
+
+function cellAt(e){const r=cv.getBoundingClientRect(),n=lv.n;const c=Math.floor((e.clientX-r.left)/r.width*n),rr=Math.floor((e.clientY-r.top)/r.height*n);
+  return (c<0||rr<0||c>=n||rr>=n)?null:[rr,c];}
+
+function startTimer(){if(t0!==null)return;t0=performance.now();tick=setInterval(()=>{$('clock').textContent=((performance.now()-t0)/1000).toFixed(1)+'s';},100);}
+
+function down(e){if(done)return;const x=cellAt(e);if(!x)return;e.preventDefault();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);startTimer();
+  const ep=endpointOf(x[0],x[1]);
+  if(ep>=0){paths[ep]=[x];active=ep;}
+  else{const o=ownerOf(x[0],x[1]);if(o<0)return;const k=paths[o].findIndex(y=>y[0]===x[0]&&y[1]===x[1]);paths[o]=paths[o].slice(0,k+1);active=o;}
+  draw();}
+function step(y){const p=paths[active],last=p[p.length-1];
+  const k=p.findIndex(z=>z[0]===y[0]&&z[1]===y[1]);
+  if(k>=0){paths[active]=p.slice(0,k+1);return true;}
+  if(connected(active))return false;
+  const ep=endpointOf(y[0],y[1]);
+  if(ep>=0&&ep!==active)return false;
+  if(ep===active){const s=p[0];if(s[0]===y[0]&&s[1]===y[1])return false;}
+  const o=ownerOf(y[0],y[1]);
+  if(o>=0&&o!==active){const kk=paths[o].findIndex(z=>z[0]===y[0]&&z[1]===y[1]);paths[o]=paths[o].slice(0,kk);}
+  p.push(y);if(navigator.vibrate&&ep===active)navigator.vibrate(15);return true;}
+function move(e){if(active===null||done)return;const y=cellAt(e);if(!y)return;
+  let guard=0;
+  while(guard++<12){const p=paths[active],last=p[p.length-1];if(last[0]===y[0]&&last[1]===y[1])break;
+    const dr=y[0]-last[0],dc=y[1]-last[1];
+    const nx=Math.abs(dr)>=Math.abs(dc)?[last[0]+Math.sign(dr),last[1]]:[last[0],last[1]+Math.sign(dc)];
+    if(!step(nx))break;}
+  draw();}
+function up(){if(active===null)return;active=null;draw();check();}
+
+function check(){const all=paths.every((_,i)=>connected(i)),full=filled()===lv.n*lv.n;
+  if(all&&!full){const e=lv.n*lv.n-filled();flash=performance.now();blink();toast(`${e} empty ${e===1?'square':'squares'} left. Reroute to cover them.`,1800);return;}
+  if(!(all&&full))return;
+  done=true;$('pips').children[L].classList.add('on');
+  if(navigator.vibrate)navigator.vibrate([20,40,30]);
+  toast(L<2?['Paired. 2 more.','Paired. 1 more.'][L]:'All paired.',800);
+  setTimeout(()=>{done=false;if(L<2)load(L+1);else finish();},850);}
+let flash=0;function blink(){draw();if(performance.now()-flash<1600)requestAnimationFrame(blink);else{flash=0;draw();}}
+function toast(t,ms){$('toastT').textContent=t;$('toast').classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').classList.remove('on'),ms);}
+
+function finish(){clearInterval(tick);final=(performance.now()-t0)/1000;$('clock').textContent=final.toFixed(1)+'s';
+  if(friend!==null&&final>=friend){losses++;
+    $('lostP').textContent=`${final.toFixed(1)}s. You were ${(final-friend).toFixed(1)}s behind your friend's ${friend.toFixed(1)}s.`;
+    $('lostHelp').innerHTML=losses>=2?'<b>A little help.</b>Next try starts with one route already drawn on each board.':'<b>Same three boards.</b>You know them now, so the next run will be faster.';
+    show('s-lost');return;}
+  $('wonP').textContent=friend===null?`You paired everyone up in ${final.toFixed(1)}s.`:`${final.toFixed(1)}s. You beat your friend by ${(friend-final).toFixed(1)}s.`;
+  show('s-won');}
+function restart(){t0=null;clearInterval(tick);$('clock').textContent='0.0s';load(0);show('s-play');}
+
+function draw(){const dpr=devicePixelRatio||1,W=cv.clientWidth;if(!W)return;cv.width=cv.height=Math.round(W*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const n=lv.n,s=W/n,cs=getComputedStyle(document.body);const line=cs.getPropertyValue('--line')||'#E7E1DB';
+  ctx.clearRect(0,0,W,W);
+  paths.forEach((p,i)=>{ctx.fillStyle=COLORS[i]+(connected(i)?'38':'1f');p.forEach(([r,c])=>ctx.fillRect(c*s+1,r*s+1,s-2,s-2));});
+  if(flash){const a=.25+.25*Math.sin((performance.now()-flash)/90);ctx.fillStyle=`rgba(253,91,1,${a})`;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(ownerOf(r,c)<0)ctx.fillRect(c*s+1,r*s+1,s-2,s-2);}
+  ctx.strokeStyle=getComputedStyle(cv).borderColor;ctx.lineWidth=1;
+  for(let k=1;k<n;k++){ctx.beginPath();ctx.moveTo(k*s,6);ctx.lineTo(k*s,W-6);ctx.moveTo(6,k*s);ctx.lineTo(W-6,k*s);ctx.stroke();}
+  paths.forEach((p,i)=>{if(p.length<2)return;ctx.strokeStyle=COLORS[i];ctx.lineWidth=s*.3;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
+    p.forEach(([r,c],k)=>{const x=c*s+s/2,y=r*s+s/2;k?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
+  lv.pairs.forEach((pr,i)=>pr.forEach(([r,c])=>{const x=c*s+s/2,y=r*s+s/2;ctx.fillStyle=COLORS[i];ctx.beginPath();ctx.arc(x,y,s*.32,0,7);ctx.fill();
+    if(connected(i)){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,s*.1,0,7);ctx.fill();}}));
+  $('fill').textContent=Math.round(filled()/(n*n)*100)+'%';}
+
+function chal(box){const tenths=Math.round(final*10);const t=`I paired everyone up in ${final.toFixed(1)}s on choner. Beat my time and you're in: join.choner.io/#c${tenths}`;
+  box.style.display='block';box.textContent=t;
+  navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{box.textContent='Copied. Paste it to a friend:\n'+t;},()=>{});}
+
+let audio=null;
+$('snd').onclick=()=>{if(!audio)audio=new Audio(AUDIO);if(!audio.paused){audio.pause();audio.currentTime=0;return;}audio.currentTime=0;audio.play().catch(()=>{});};
+cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('clear').onclick=()=>{paths=lv.pairs.map(()=>[]);if(friend!==null&&losses>=2)paths[0]=lv.sol[0].map(x=>x.slice());draw();};
+$('apply').onclick=()=>show('s-form');
+$('finish').onclick=()=>show('s-confirm');
+$('again').onclick=restart;
+$('chal1').onclick=()=>chal($('msg1'));$('chal2').onclick=()=>chal($('msg2'));
+$('demo').onclick=()=>{location.hash=friend===null?'c482':'';};
+addEventListener('hashchange',()=>{readHash();losses=0;restart();});
+new ResizeObserver(draw).observe(cv);
+readHash();load(0);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet in 3</title>
+<meta name="claude:search" content="A tap-timing mini game prototype for a waitlist page. A dot sweeps along a line and the player taps to stop it on a second dot three times in a row, with the target getting smaller each round. Winning unlocks an apply button and a link to challenge a friend to beat the score.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F2EF,#0B1620);--card:light-dark(#fff,#13212C);--ink:light-dark(#001827,#F5F2EF);--mut:light-dark(#6E7F89,#93A3AD);--line:light-dark(#E4DED8,#24323D);--o1:#FD8302;--o2:#FD5B01;--grad:linear-gradient(135deg,#FD8302,#FD5B01)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:420px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:28px 22px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:500}
+.mark{font-weight:600;font-size:22px;color:var(--ink);letter-spacing:-.3px}
+.mark i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grad);margin-left:2px}
+h1{font-size:34px;line-height:1.08;font-weight:800;margin:30px 0 10px;letter-spacing:-.6px}
+h1 b{background:var(--grad);color:#fff;padding:0 12px 2px;border-radius:999px;font-weight:800;white-space:nowrap}
+.sub{color:var(--mut);margin:0 0 6px;font-size:15px}
+.ch{display:none;background:var(--card);border:1.5px solid var(--o1);border-radius:16px;padding:10px 14px;font-size:14px;font-weight:500;margin-top:14px}
+.ch.on{display:block}
+#arena{flex:1;margin:22px 0 18px;background:var(--card);border-radius:28px;border:1.5px solid var(--line);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;user-select:none;touch-action:manipulation;min-height:300px;overflow:hidden;outline:none}
+#arena:focus-visible{box-shadow:0 0 0 3px var(--o1)}
+.pips{position:absolute;top:18px;display:flex;gap:8px}
+.pips span{width:30px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.pips span.on{background:var(--grad)}
+.track{position:relative;width:84%;height:4px;border-radius:2px;background:var(--line)}
+.zone{position:absolute;top:50%;height:44px;transform:translate(-50%,-50%);border-radius:22px;background:light-dark(rgba(0,24,39,.06),rgba(245,242,239,.08))}
+.them,.you{position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
+.them{width:30px;height:30px;border:3px solid var(--ink);background:var(--card)}
+.you{width:26px;height:26px;background:var(--grad);box-shadow:0 0 18px rgba(253,110,2,.55)}
+.lbl{position:absolute;top:26px;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap}
+#msg{position:absolute;bottom:22px;font-weight:600;font-size:15px;text-align:center;padding:0 16px}
+#big{font-size:13px;color:var(--mut);margin-top:46px;font-weight:500}
+.met .them{border-color:var(--o2);animation:pop .5s}
+.miss .track{animation:shake .35s}
+@keyframes pop{50%{transform:translate(-50%,-50%) scale(1.6)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.won{display:none;text-align:center}
+.won .dot{width:64px;height:64px;border-radius:50%;background:var(--grad);margin:0 auto 14px;box-shadow:0 0 40px rgba(253,110,2,.6);animation:pop .6s}
+.won h2{margin:0;font-size:30px;font-weight:800}
+.won p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:999px;font:600 16px Poppins,sans-serif;cursor:pointer;margin-top:10px}
+.pri{background:var(--grad);color:#fff}
+.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--o1);outline-offset:2px}
+.btn[disabled]{opacity:.35;cursor:default}
+#share{display:none;background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;margin-top:10px;border:1.5px dashed var(--line)}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
+.note a{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="mark">choner<i></i></span><span>The First 200</span></div>
+  <h1>Who's <b>waiting</b> for you?</h1>
+  <p class="sub">Meet them 3 times in a row to unlock your spot.</p>
+  <div class="ch" id="ch"></div>
+
+  <div id="arena" tabindex="0" role="button" aria-label="Tap to stop your dot">
+    <div class="pips"><span></span><span></span><span></span></div>
+    <div class="play" id="play" style="width:100%;display:flex;flex-direction:column;align-items:center">
+      <div class="track" id="track">
+        <div class="zone" id="zone"></div>
+        <div class="them" id="them"></div><div class="lbl" id="tl">them</div>
+        <div class="you" id="you"></div>
+      </div>
+      <div id="big">Tap anywhere to start</div>
+    </div>
+    <div class="won" id="won"><div class="dot"></div><h2>You're in.</h2><p id="score"></p></div>
+    <div id="msg"></div>
+  </div>
+
+  <button class="btn pri" id="apply" disabled>Apply for a spot</button>
+  <button class="btn sec" id="chal" style="display:none">Challenge a friend</button>
+  <div id="share"></div>
+  <p class="note">Prototype. <a href="#" id="demo">Preview what a challenged friend sees</a></p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=[1500,1150,880], TOL=[7,5,3.6];
+let r=0, ph='idle', t0=0, target=50, scores=[], tries=0, raf;
+const arena=$('arena'), you=$('you'), them=$('them'), tl=$('tl'), zone=$('zone'), msg=$('msg'), big=$('big');
+let friend=null;
+function readHash(){const m=location.hash.match(/^#ch-(\d{1,3})$/);friend=m?Math.min(100,+m[1]):null;
+  const c=$('ch');c.classList.toggle('on',friend!==null);c.textContent=friend!==null?`A friend met in 3 with ${friend}% accuracy. Can you beat that?`:'';}
+function pos(now){const f=((now-t0)%(2*P[r]))/P[r];return (f<1?f:2-f)*100;}
+function pips(){[...document.querySelectorAll('.pips span')].forEach((s,i)=>s.classList.toggle('on',i<scores.length));}
+function setRound(){target=18+Math.random()*64;them.style.left=tl.style.left=zone.style.left=target+'%';zone.style.width=`calc(${TOL[r]*2}% + 30px)`;}
+function loop(now){you.style.left=pos(now)+'%';raf=requestAnimationFrame(loop);}
+function start(){ph='play';t0=performance.now()-Math.random()*P[r];msg.textContent='';big.textContent=`Round ${r+1} of 3`;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function tap(){
+  if(ph==='idle'){start();return;}
+  if(ph!=='play')return;
+  const x=pos(performance.now()),d=Math.abs(x-target);cancelAnimationFrame(raf);you.style.left=x+'%';tries++;
+  if(d<=TOL[r]){ph='wait';scores.push(Math.round(100*(1-d/TOL[r]*.6)));pips();arena.classList.add('met');msg.textContent=['Met. Two more.','Met. One more.','Met.'][r];
+    navigator.vibrate&&navigator.vibrate(30);
+    setTimeout(()=>{arena.classList.remove('met');if(++r>2)return win();setRound();start();},750);}
+  else{ph='wait';arena.classList.add('miss');msg.textContent='Missed. They\'re still waiting.';navigator.vibrate&&navigator.vibrate([20,40,20]);
+    setTimeout(()=>{arena.classList.remove('miss');start();},800);}
+}
+function win(){
+  ph='won';const s=Math.round(scores.reduce((a,b)=>a+b,0)/3);
+  $('play').style.display='none';$('won').style.display='block';msg.textContent='';
+  $('score').textContent=friend===null?`${s}% accuracy, ${tries} ${tries===1?'try':'tries'}`:(s>friend?`${s}%. You beat your friend's ${friend}%.`:`${s}%. Your friend still leads with ${friend}%.`);
+  const a=$('apply');a.disabled=false;$('chal').style.display='block';
+  $('chal').onclick=()=>{const t=`I met in 3 with ${s}% accuracy on choner. Can you beat me? join.choner.io/#ch-${s}`;
+    const b=$('share');b.style.display='block';b.textContent=t;
+    navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{$('chal').textContent='Copied. Paste it to a friend';},()=>{});};
+}
+$('apply').onclick=()=>{$('apply').textContent='Next: the 7-step form';};
+arena.addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+arena.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap();}});
+$('demo').onclick=e=>{e.preventDefault();location.hash=friend===null?'ch-88':'';};
+addEventListener('hashchange',readHash);
+readHash();setRound();you.style.left='0%';
+}
+</script>
+</body>
+</html>
