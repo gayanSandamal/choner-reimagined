@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Reflex Challenge</title>
-<meta name="claude:search" content="The Reflex Challenge, a reflex game prototype for a waitlist page. Three stages, each with a short instruction card and a 3, 2, 1, Go countdown: Catch (a practice drop, then tap the moment each of five hanging dots drops), Quick Fire (tap as many popping dots as possible in ten seconds, with combos), and Find Them (follow a glowing dot while six dots shuffle). The result is a points score with no maximum, a sample leaderboard, a founding-member invitation, a short signup form and a friend challenge that replays the same sequence.">
+<meta name="claude:search" content="The Reflex Challenge, a reflex game prototype for a waitlist page. Three stages, each with a short instruction card and a 3, 2, 1, Go countdown: Catch (a practice drop, then tap the moment each of five hanging dots drops), Quick Fire (tap each popping dot as fast as possible for ten seconds), and Find Them (follow a glowing dot while six dots shuffle). The score is an average reaction time in seconds, lower is better. The result is a reaction time, a sample leaderboard, a founding-member invitation, a short signup form and a friend challenge that replays the same sequence.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -287,11 +287,12 @@ function rpc(fn,args){return fetch(RPC+fn,{method:'POST',keepalive:true,headers:
 function countStep(step){if(!LIVE)return;try{rpc('log_first200_step',{p_step:step,p_inapp:/Instagram/i.test(navigator.userAgent)?'instagram':/FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)?'facebook':'other',p_src:new URLSearchParams(parent.location.search).get('src')}).catch(()=>{});}catch(e){}}
 /* a random id for this browser, so a replay updates the same row; never shown or shared */
 const PLAYER=(()=>{try{let v=localStorage.getItem('chPlayer');if(!/^[0-9a-f-]{36}$/.test(v||'')){v=crypto.randomUUID();localStorage.setItem('chPlayer',v);}return v;}catch(e){return crypto.randomUUID?crypto.randomUUID():null;}})();
-const SAMPLE=[['Maya',1486],['Kavindu',1395],['Amaya',1362],['Tharindu',1318],['Ravi',1286],['Nethmi',1251],['Ishan',1209],['Sachini',1174],['Dulan',1133],['Hiruni',1098],['Kasun',1052],['Piumi',1011],['Nuwan',968],['Anjali',921]]; /* sample rows; the live board reads real scores */
+const SAMPLE=[['Maya',402],['Kavindu',431],['Amaya',455],['Tharindu',478],['Ravi',496],['Nethmi',512],['Ishan',537],['Sachini',559],['Dulan',584],['Hiruni',611],['Kasun',640],['Piumi',668],['Nuwan',702],['Anjali',745]]; /* reaction times in ms */ /* sample rows; the live board reads real scores */
 const $=id=>document.getElementById(id),box=$('box'),stg=$('stage'),big=$('big'),ov=$('ov');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const clamp=v=>Math.max(0,Math.min(1,v));
+const sec=ms=>(ms/1000).toFixed(3)+' s'; /* reaction times show with three decimals */
 let friend=null,seed='',onTap=null,AC=null,sound=true,R=null,total=0,me='';
 try{sound=localStorage.getItem('chSound')!=='off';}catch(e){}
 /* ---- seeded random, so a challenged friend plays the same sequence ---- */
@@ -327,7 +328,6 @@ function card(c){return new Promise(res=>{ov.innerHTML='';ov.className='overlay'
   ov.classList.remove('off');say(c.h+' '+c.p);b.onclick=()=>{audio();ov.classList.add('off');res();};});}
 /* ---- stage 1: catch ---- */
 function hangers(){const w=W(),out=[];for(let k=0;k<5;k++){const x=w*(.14+k*.18),str=el('str'),d=el('hang');str.style.left=x+'px';str.style.height='70px';place(d,x,92);d._x0=x;d._str=str;out.push(d);}return out;}
-const catchPts=ms=>40+60*clamp((650-ms)/500);
 function stageCatch(){return new Promise(async res=>{stg.innerHTML='';const r=mkR(seed+':catch'),ds=hangers(),cue=el('cue2',''),cnt=el('cnt','Practice');
   const G=2*(H()-150)/(.6*.6),order=shuf([0,1,2,3,4],r),waits=order.map(()=>900+r()*1700);
   const setCue=(t,c='')=>{cue.textContent=t;cue.className='cue2 '+c;};
@@ -339,7 +339,7 @@ function stageCatch(){return new Promise(async res=>{stg.innerHTML='';const r=mk
     onTap=now=>{onTap=null;ds.forEach(x=>x.classList.remove('wait'));if(!fall){clearTimeout(hold);return done({early:1});}
       cancelAnimationFrame(raf);const ms=Math.max(100,now-fall.t0);fall=null;done({ms});};});}
   function caught(d,ms){const t=ms/1000,y=92+.5*G*t*t;place(d,d._x0,y);d.classList.add('caught');burst(d._x0,y);
-    const tag=el('tag2',Math.round(ms)+' ms');tag.style.left=d._x0+'px';tag.style.top=(y+30)+'px';
+    const tag=el('tag2',sec(ms));tag.style.left=d._x0+'px';tag.style.top=(y+30)+'px';
     const span=el('fallen');span.style.left=d._x0+'px';span.style.top='92px';span.style.height=(y-92)+'px';
     const fast=ms<250;setCue(fast?'Lightning!':'Nice!','ok');beep(fast?1040:880,.09,'sine',.18);vib(25);}
   const miss=o=>oops(o.early?'Too soon.<br>Watch the drop.':'Missed it.<br>Eyes on the next one.');
@@ -351,24 +351,24 @@ function stageCatch(){return new Promise(async res=>{stg.innerHTML='';const r=mk
   while(k<5){const d=ds[order[k]],o=await drop(d,waits[k]);
     if(o.ms){got.push(o.ms);caught(d,o.ms);k++;cnt.textContent=k+' / 5';await sleep(500);}
     else{pen++;await miss(o);reset1(d);}}
-  setCue('');const pts=Math.max(0,Math.round(got.reduce((a,m)=>a+catchPts(m),0)-10*pen));
-  res({pts,avg:Math.round(got.reduce((a,b)=>a+b,0)/5),pen});});}
+  setCue('');const avg=Math.round(got.reduce((a,b)=>a+b,0)/5);
+  res({ms:avg+100*pen,avg,pen});});}
 /* ---- stage 2: quick fire, 10 seconds ---- */
 function stageFire(){return new Promise(async res=>{stg.innerHTML='';const r=mkR(seed+':fire'),tm=el('timer','<b></b>'),hc=el('hits','0 dots'),cb=el('combo',''),bar=tm.firstChild;
   tm.style.display=hc.style.display='block';await countdown();
-  let n=0,combo=0,bonus=0,sum=0,cur=null,born=0,px=-99,py=-99,shown=3;const start=performance.now(),D=10000;
+  let n=0,combo=0,miss=0,sum=0,cur=null,born=0,px=-99,py=-99,shown=3;const start=performance.now(),D=10000;
   function spawn(){let x,y,t=0;do{x=50+r()*(W()-100);y=82+r()*(H()-132);}while(Math.hypot(x-px,y-py)<120&&++t<20);
     px=x;py=y;cur=el('qw','<div class="qd"></div>');place(cur,x,y);born=performance.now();}
   spawn();say('Go! Tap the dots.');
   const iv=setInterval(()=>{const left=D-(performance.now()-start);bar.style.transform=`scaleX(${Math.max(0,left/D)})`;
     const s=Math.ceil(left/1000);if(left>0&&s<=2&&s<shown){shown=s;big.className='big soft on';big.innerHTML=`<span class="cd">${s}</span>`;beep(440,.07,'square',.06);}
     if(left<=0){clearInterval(iv);onTap=null;big.classList.remove('on');cur&&cur.remove();
-      res({pts:20*n+bonus,n,avg:n?Math.round(sum/n):0});}},30);
+      res({ms:n?Math.round(sum/n)+20*miss:1500,n,avg:n?Math.round(sum/n):0});}},30);
   onTap=(now,x,y)=>{if(!cur)return;if(Math.hypot(x-cur._x,y-cur._y)<48){const rt=now-born;sum+=rt;n++;
-      combo=rt<700?combo+1:1;if(combo>=3){bonus+=5;cb.textContent='Combo x'+combo;cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}else cb.textContent='';
+      combo=rt<700?combo+1:1;if(combo>=3){cb.textContent='Combo x'+combo;cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}else cb.textContent='';
       hc.textContent=n+(n===1?' dot':' dots');beep(700+Math.min(n,20)*30,.07,'sine',.16);vib(12);
       const d=cur;d.classList.add('hit');burst(d._x,d._y);setTimeout(()=>d.remove(),280);cur=null;spawn();}
-    else{combo=0;cb.textContent='';}};});}
+    else{combo=0;miss++;cb.textContent='';}};});}
 /* ---- stage 3: find them ---- */
 function slots(){const w=W(),h=H(),cx=[w*.24,w*.5,w*.76],cy=[h*.36,h*.62];const s=[];cy.forEach(y=>cx.forEach(x=>s.push([x,y])));return s;}
 function stageFind(){let tries=0;const r=mkR(seed+':find');
@@ -385,7 +385,7 @@ function stageFind(){let tries=0;const r=mkR(seed+':find');
     if(best!==them){tries++;best.classList.add('wrong');them.classList.add('them');them.innerHTML='<span class="lab">Here</span>';cue.textContent='';vib(120);beep(160,.3,'sawtooth',.12);
       await sleep(900);await flash(`<span style="font-size:24px;padding:0 24px">Almost!<br>Let's take another look.${tries>=2?'<span class="l">Slower this time.</span>':''}</span>`,1400);return res(round());}
     them.classList.add('them');cue.textContent='Found it!';cue.className='cue2 ok';burst(them._x,them._y);vib(30);beep(990,.12,'sine',.18);
-    const ms=Math.max(120,now-t0);res({pts:Math.round([300,150,75][Math.min(tries,2)]+150*clamp((3000-ms)/2400)),ms:Math.round(ms),tries:tries+1,them});};});
+    const ms=Math.round(Math.max(120,now-t0));res({ms:ms+500*tries,raw:ms,tries:tries+1,them});};});
   return round();}
 /* ---- praise word with an icon, in and out quickly ---- */
 const ICON={bolt:'<path fill="#FD6E02" d="M13.5 2 4 14h7l-1.5 8L20 9.5h-7z"/>',flame:'<path fill="#FD6E02" d="M12 2c.6 3.6 5.5 6 5.5 11.5a5.5 5.5 0 0 1-11 0c0-3 1.7-4.4 2.3-7 1.8 1 2.9 2.8 3 5 1.3-2.2 1.2-5.6.2-9.5z"/>',
@@ -393,7 +393,7 @@ const ICON={bolt:'<path fill="#FD6E02" d="M13.5 2 4 14h7l-1.5 8L20 9.5h-7z"/>',f
   eye:'<g fill="none" stroke="#FD6E02" stroke-width="2.4" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></g><circle cx="12" cy="12" r="3.4" fill="#FD6E02"/>',
   chev:'<path fill="none" stroke="#FD6E02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m4.5 5.5 6.5 6.5-6.5 6.5M12.5 5.5 19 12l-6.5 6.5"/>',
   star:'<path fill="#FD6E02" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/>'};
-async function cheer([w,ic],pts){big.className='big on';big.innerHTML=`<span class="cel"><svg viewBox="0 0 24 24">${ICON[ic]}</svg><b>${w}</b><span class="l">+${fmt(pts)} points</span></span>`;
+async function cheer([w,ic],ms){big.className='big on';big.innerHTML=`<span class="cel"><svg viewBox="0 0 24 24">${ICON[ic]}</svg><b>${w}</b><span class="l">${sec(ms)}</span></span>`;
   say(w);beep(660,.1,'sine',.16);beep(880,.1,'sine',.16,.08);beep(1320,.18,'sine',.14,.16);vib([20,30,20]);await sleep(1150);big.classList.remove('on');await sleep(150);}
 /* ---- the meeting, a symbol of connection ---- */
 async function meet(them){stg.querySelectorAll('.cue2').forEach(c=>c.textContent='');stg.querySelectorAll('.td').forEach(d=>{if(d!==them){d.style.transition='opacity .4s';d.style.opacity=0;}});
@@ -405,38 +405,38 @@ async function land(z){const dot=document.querySelector('.elogo .word i'),t=dot.
   z.style.transition='transform .85s cubic-bezier(.65,0,.35,1),left .85s cubic-bezier(.65,0,.35,1),top .85s cubic-bezier(.65,0,.35,1)';
   z.style.left=(t.left+t.width/2)+'px';z.style.top=(t.top+t.height/2)+'px';z.style.transform=`scale(${t.width/54})`;
   await sleep(870);dot.classList.add('in');z.remove();beep(1320,.12,'sine',.12);vib(20);}
-/* ---- score: points per stage, no maximum. Tier cutoffs are provisional until playtests ---- */
-const tier=p=>p<900?'Nice run':p<1150?'Sharp work':p<1400?'On fire':'Unreal';
+/* ---- score: the average of the three stage times, lower is better. Tier cutoffs are provisional until playtests ---- */
+const tier=t=>t<400?'Unreal':t<500?'On fire':t<650?'Sharp work':'Nice run';
 /* ---- flow ---- */
 async function play(){R={};$('steps').hidden=false;steps(0,0);countStep('game');
   await card({lab:'Stage 01 · Catch',h:'Eyes on the dot.',p:'Tap inside the box the moment it drops. First, one practice catch.',btn:"Let's go"});
-  R.c=await stageCatch();await cheer(R.c.avg<260?['Lightning!','bolt']:R.c.avg<340?['Sharp!','target']:['Nice catch!','star'],R.c.pts);
+  R.c=await stageCatch();await cheer(R.c.avg<260?['Lightning!','bolt']:R.c.avg<340?['Sharp!','target']:['Nice catch!','star'],R.c.ms);
   steps(1,1);stg.innerHTML='';
-  await card({lab:'Stage 02 · Quick Fire',h:"Don't blink.",p:'Ten seconds. Catch as many dots as you can. Quick hits in a row build a combo.',btn:'Tap to start'});
-  R.f=await stageFire();await flash(`Time!<span class="l">You caught ${R.f.n} dots.</span>`,900);await cheer(R.f.n>=18?['On fire!','flame']:R.f.n>=12?['Rapid!','chev']:['Steady hands!','star'],R.f.pts);
+  await card({lab:'Stage 02 · Quick Fire',h:"Don't blink.",p:'Ten seconds. Tap each dot the moment it appears. Misses add time.',btn:'Tap to start'});
+  R.f=await stageFire();await flash(`Time!<span class="l">You caught ${R.f.n} dots.</span>`,900);await cheer(R.f.n>=18?['On fire!','flame']:R.f.n>=12?['Rapid!','chev']:['Steady hands!','star'],R.f.ms);
   steps(2,2);stg.innerHTML='';
   await card({lab:'Stage 03 · Find them',h:'Keep your eyes on them.',p:'Remember the glowing dot. Follow it while the dots swap, then tap it.',btn:"I'm ready"});
-  await countdown();R.t=await stageFind();await sleep(500);await cheer(R.t.tries===1?['Eagle eye!','eye']:['Got them!','star'],R.t.pts);
-  steps(3,3);const z=await meet(R.t.them);total=R.c.pts+R.f.pts+R.t.pts;reveal();await sleep(60);await land(z);}
-function intro(){$('steps').hidden=true;if(friend)card({lab:"You've been challenged",h:`${friend.name} scored ${fmt(friend.t)} points.`,p:'Take the Reflex Challenge and see if you can top it.',btn:'Accept the challenge',small:'About 40 seconds',say:1,hero:1}).then(play);
+  await countdown();R.t=await stageFind();await sleep(500);await cheer(R.t.tries===1?['Eagle eye!','eye']:['Got them!','star'],R.t.ms);
+  steps(3,3);const z=await meet(R.t.them);total=Math.round((R.c.ms+R.f.ms+R.t.ms)/3);reveal();await sleep(60);await land(z);}
+function intro(){$('steps').hidden=true;if(friend)card({lab:"You've been challenged",h:`${friend.name} did it in ${sec(friend.t)}.`,p:'Take the Reflex Challenge and see if you can be faster.',btn:'Accept the challenge',small:'About 40 seconds',say:1,hero:1}).then(play);
   else card({lab:'The Reflex Challenge',h:'How fast are you?',p:'3 quick reflexes to earn your spot on the First\u00a0200.',btn:'Play now',small:'About 40 seconds',say:1,hero:1}).then(play);}
 /* the prototype keeps this device's scores in localStorage; the live page saves each score to the database when the game ends, signup or not */
 let runId=0;const loadMine=()=>{try{return JSON.parse(localStorage.getItem('chBoard')||'[]').filter(x=>x&&typeof x.t==='number');}catch(e){return [];}};
 const saveMine=a=>{try{localStorage.setItem('chBoard',JSON.stringify(a.slice(-20)));}catch(e){}};
 function drawBoard(rows){const bd=$('board');bd.innerHTML='';let meRow=null;
   rows.forEach((x,k)=>{const d=document.createElement('div');d.className='row'+(x.me?' me':'');d.style.animationDelay=(x.late?0:1.2+Math.min(k,10)*.06)+'s';
-    d.innerHTML=`<span class="n">${x.k}</span><span class="who"></span><span class="sc">${fmt(x.t)}</span>`;d.querySelector('.who').textContent=x.w;bd.appendChild(d);if(x.me)meRow=d;});
+    d.innerHTML=`<span class="n">${x.k}</span><span class="who"></span><span class="sc">${sec(x.t)}</span>`;d.querySelector('.who').textContent=x.w;bd.appendChild(d);if(x.me)meRow=d;});
   if(meRow)bd.scrollTop=Math.max(0,meRow.offsetTop-bd.clientHeight/2+meRow.offsetHeight/2);}
 function reveal(){runId=Date.now();const you=`You · ${tier(total)}`;
   if(LIVE){countStep('game_done');document.querySelector('.board .bh small').textContent='';drawBoard([{k:'–',w:you,t:total,me:1}]);
     /* save first, then read the board so this score is on it; a refused save still shows the board */
-    rpc('submit_first200_score',{p_player:PLAYER,p_catch:R.c.pts,p_fire:R.f.pts,p_find:R.t.pts}).catch(()=>null)
+    rpc('submit_first200_score',{p_player:PLAYER,p_catch_ms:R.c.ms,p_fire_ms:R.f.ms,p_find_ms:R.t.ms}).catch(()=>null)
       .then(()=>rpc('get_first200_board',{p_player:PLAYER,p_limit:50}))
       .then(b=>{if(!Array.isArray(b)||!b.length)return;const rows=b.map(x=>({k:x.rank,w:x.me?you:String(x.label||''),t:+x.score||0,me:!!x.me,late:1}));
         if(!rows.some(x=>x.me))rows.push({k:'–',w:you,t:total,me:1,late:1});drawBoard(rows);}).catch(()=>{});}
   else{const mine=loadMine();mine.push({id:runId,w:'',t:total});saveMine(mine);
     const rows=SAMPLE.map(([w,t])=>({w,t}));if(friend)rows.push({w:friend.name,t:friend.t});
-    mine.forEach(x=>rows.push(x.id===runId?{w:you,t:x.t,me:1}:{w:x.w||'Guest',t:x.t}));rows.sort((a,b)=>b.t-a.t);drawBoard(rows.map((x,k)=>({...x,k:k+1})));}
+    mine.forEach(x=>rows.push(x.id===runId?{w:you,t:x.t,me:1}:{w:x.w||'Guest',t:x.t}));rows.sort((a,b)=>a.t-b.t);drawBoard(rows.map((x,k)=>({...x,k:k+1})));}
   $('toast').textContent='';document.querySelector('.elogo .word i').classList.remove('in');show('s-reveal');beep(523,.14,'sine',.14,.9);beep(784,.22,'sine',.14,1.1);}
 function reset(){onTap=null;stg.innerHTML='';hangers();steps(0,0);say('');big.className='big';}
 /* ---- voice clip ---- */
@@ -459,7 +459,7 @@ $('find').onclick=()=>{me=$('fn').value.trim();const em=$('em').value.trim(),err
   steps(4,-1);$('doneH').textContent=`You're in, ${me}!`;$('fm').textContent=`#${INV}`;show('s-done');};
 /* ---- friend challenge: same sequence, no win needed to join ---- */
 async function share(box,short){const name=(me||'').replace(/[^\p{L}' -]/gu,'').slice(0,20);
-  const t=`I scored ${fmt(total)} on the Reflex Challenge. Think you can beat me? Your turn: join.choner.io/#c${total}-${seed}${name?'-'+encodeURIComponent(name):''}`;
+  const t=`My reflex time on the Reflex Challenge: ${sec(total)}. Can you be faster? Your turn: join.choner.io/#c${total}-${seed}${name?'-'+encodeURIComponent(name):''}`;
   if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
   if(short){try{await navigator.clipboard.writeText(t);box.textContent='Challenge copied. Send it to a friend.';}catch(e){box.textContent=t;}return;}
   box.style.display='block';box.textContent=t;try{await navigator.clipboard.writeText(t);box.textContent='Copied. Send it to a friend:\n'+t;}catch(e){}}
@@ -468,7 +468,7 @@ function readHash(){const m=location.hash.match(/^#c(\d{1,5})-([a-z0-9]{1,10})(?
   if(m&&m[3]){try{name=decodeURIComponent(m[3]).replace(/[^\p{L}' -]/gu,'').slice(0,20)||name;}catch(e){}}
   friend=m?{t:+m[1],name}:null;seed=m?m[2]:Math.random().toString(36).slice(2,8);
   $('demo').textContent=friend?'Back to the normal version':'Preview what a challenged friend sees';}
-$('demo').onclick=()=>{location.hash=friend?'':'c1240-demo-Dinesh';};
+$('demo').onclick=()=>{location.hash=friend?'':'c420-demo-Dinesh';};
 addEventListener('hashchange',()=>{readHash();reset();show('s-play');intro();});
 if(LIVE)document.querySelectorAll('main>.note').forEach(n=>n.hidden=true);
 readHash();reset();intro();
