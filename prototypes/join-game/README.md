@@ -15,9 +15,10 @@ Three stages. Each opens with a how-to card (with a small looping demo) and a 3,
 2. **Quick Fire**: tap as many popping dots as you can in 10 seconds; quick hits in a row build a combo.
 3. **Find them**: follow the glowing dot while six dots shuffle, then tap it.
 
-Score is points with no maximum: Catch 40 per catch plus up to 60 for speed (minus 10 per early or missed tap),
-Quick Fire 20 per hit plus 5 per combo hit, Find them 300/150/75 by try plus up to 150 for speed.
-Tier cutoffs (Nice run, Sharp work, On fire, Unreal) are provisional until playtests. The score is game performance only, never a matching input.
+Score is a reaction time in seconds (three decimals), lower is better: the average of the three stage times.
+Catch is the average catch time plus 100 ms per early or missed tap, Quick Fire is the average time from a dot
+appearing to the tap plus 20 ms per missed tap, and Find them is the time to the right tap plus 500 ms per wrong pick.
+Tier cutoffs (Unreal, On fire, Sharp work, Nice run) are provisional until playtests. The score is game performance only, never a matching input.
 
 Then: "You did it." reveal, voice clip, score, sample leaderboard, founding-member invitation, a short signup form,
 "You're in" (#42 is a placeholder for the real number) and a challenge link (`#c<points>-<seed>-<first name>`).
