@@ -142,6 +142,14 @@
 <script>
 {
 const AUDIO='__AUDIO__',INV=42; /* placeholder: the live page uses the real founding-member number */
+/* LIVE is true in the copy built into web/first-200/game.html: scores go to the database and Reserve my spot
+   hands over to the join form. The key is Supabase's publishable key, public by design: it can only call the
+   counting and score functions, which never return anyone's player id, email or registration. */
+const LIVE=__LIVE__,RPC='https://bkncpybneoqjnkhhchxg.supabase.co/rest/v1/rpc/',PUBKEY='sb_publishable_UHTzWcKnbsJ8d3zGIPiC4A_2X6VzS_H';
+function rpc(fn,args){return fetch(RPC+fn,{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:PUBKEY},body:JSON.stringify(args)}).then(r=>r.ok?r.json():Promise.reject(r.status));}
+function countStep(step){if(!LIVE)return;try{rpc('log_first200_step',{p_step:step,p_inapp:/Instagram/i.test(navigator.userAgent)?'instagram':/FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)?'facebook':'other',p_src:new URLSearchParams(parent.location.search).get('src')}).catch(()=>{});}catch(e){}}
+/* a random id for this browser, so a replay updates the same row; never shown or shared */
+const PLAYER=(()=>{try{let v=localStorage.getItem('chPlayer');if(!/^[0-9a-f-]{36}$/.test(v||'')){v=crypto.randomUUID();localStorage.setItem('chPlayer',v);}return v;}catch(e){return crypto.randomUUID?crypto.randomUUID():null;}})();
 const SAMPLE=[['Maya',1486],['Kavindu',1395],['Amaya',1362],['Tharindu',1318],['Ravi',1286],['Nethmi',1251],['Ishan',1209],['Sachini',1174],['Dulan',1133],['Hiruni',1098],['Kasun',1052],['Piumi',1011],['Nuwan',968],['Anjali',921]]; /* sample rows; the live board reads real scores */
 const $=id=>document.getElementById(id),box=$('box'),stg=$('stage'),big=$('big'),ov=$('ov');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -263,7 +271,7 @@ async function land(z){const dot=document.querySelector('.elogo .word i'),t=dot.
 /* ---- score: points per stage, no maximum. Tier cutoffs are provisional until playtests ---- */
 const tier=p=>p<900?'Nice run':p<1150?'Sharp work':p<1400?'On fire':'Unreal';
 /* ---- flow ---- */
-async function play(){R={};steps(0,0);
+async function play(){R={};steps(0,0);countStep('game');
   await card({lab:'Stage 01 · Catch',h:'Eyes on the dot.',p:'Tap inside the box the moment it drops. First, one practice catch.',btn:"Let's go"});
   R.c=await stageCatch();await cheer(R.c.avg<260?['Lightning!','bolt']:R.c.avg<340?['Sharp!','target']:['Nice catch!','star'],R.c.pts);
   steps(1,1);stg.innerHTML='';
@@ -278,13 +286,21 @@ function intro(){if(friend)card({lab:"You've been challenged",h:`${friend.name} 
 /* the prototype keeps this device's scores in localStorage; the live page saves each score to the database when the game ends, signup or not */
 let runId=0;const loadMine=()=>{try{return JSON.parse(localStorage.getItem('chBoard')||'[]').filter(x=>x&&typeof x.t==='number');}catch(e){return [];}};
 const saveMine=a=>{try{localStorage.setItem('chBoard',JSON.stringify(a.slice(-20)));}catch(e){}};
-function reveal(){runId=Date.now();const mine=loadMine();mine.push({id:runId,w:'',t:total});saveMine(mine);
-  const rows=SAMPLE.map(([w,t])=>({w,t}));if(friend)rows.push({w:friend.name,t:friend.t});
-  mine.forEach(x=>rows.push(x.id===runId?{w:`You · ${tier(total)}`,t:x.t,me:1}:{w:x.w||'Guest',t:x.t}));rows.sort((a,b)=>b.t-a.t);
-  const bd=$('board');bd.innerHTML='';let meRow=null;rows.forEach((x,k)=>{const d=document.createElement('div');d.className='row'+(x.me?' me':'');d.style.animationDelay=(1.2+Math.min(k,10)*.06)+'s';
-    d.innerHTML=`<span class="n">${k+1}</span><span class="who"></span><span class="sc">${fmt(x.t)}</span>`;d.querySelector('.who').textContent=x.w;bd.appendChild(d);if(x.me)meRow=d;});
-  $('toast').textContent='';document.querySelector('.elogo .word i').classList.remove('in');show('s-reveal');
-  if(meRow)bd.scrollTop=Math.max(0,meRow.offsetTop-bd.clientHeight/2+meRow.offsetHeight/2);beep(523,.14,'sine',.14,.9);beep(784,.22,'sine',.14,1.1);}
+function drawBoard(rows){const bd=$('board');bd.innerHTML='';let meRow=null;
+  rows.forEach((x,k)=>{const d=document.createElement('div');d.className='row'+(x.me?' me':'');d.style.animationDelay=(x.late?0:1.2+Math.min(k,10)*.06)+'s';
+    d.innerHTML=`<span class="n">${x.k}</span><span class="who"></span><span class="sc">${fmt(x.t)}</span>`;d.querySelector('.who').textContent=x.w;bd.appendChild(d);if(x.me)meRow=d;});
+  if(meRow)bd.scrollTop=Math.max(0,meRow.offsetTop-bd.clientHeight/2+meRow.offsetHeight/2);}
+function reveal(){runId=Date.now();const you=`You · ${tier(total)}`;
+  if(LIVE){countStep('game_done');document.querySelector('.board .bh small').textContent='';drawBoard([{k:'–',w:you,t:total,me:1}]);
+    /* save first, then read the board so this score is on it; a refused save still shows the board */
+    rpc('submit_first200_score',{p_player:PLAYER,p_catch:R.c.pts,p_fire:R.f.pts,p_find:R.t.pts}).catch(()=>null)
+      .then(()=>rpc('get_first200_board',{p_player:PLAYER,p_limit:50}))
+      .then(b=>{if(!Array.isArray(b)||!b.length)return;const rows=b.map(x=>({k:x.rank,w:x.me?you:String(x.label||''),t:+x.score||0,me:!!x.me,late:1}));
+        if(!rows.some(x=>x.me))rows.push({k:'–',w:you,t:total,me:1,late:1});drawBoard(rows);}).catch(()=>{});}
+  else{const mine=loadMine();mine.push({id:runId,w:'',t:total});saveMine(mine);
+    const rows=SAMPLE.map(([w,t])=>({w,t}));if(friend)rows.push({w:friend.name,t:friend.t});
+    mine.forEach(x=>rows.push(x.id===runId?{w:you,t:x.t,me:1}:{w:x.w||'Guest',t:x.t}));rows.sort((a,b)=>b.t-a.t);drawBoard(rows.map((x,k)=>({...x,k:k+1})));}
+  $('toast').textContent='';document.querySelector('.elogo .word i').classList.remove('in');show('s-reveal');beep(523,.14,'sine',.14,.9);beep(784,.22,'sine',.14,1.1);}
 function reset(){onTap=null;stg.innerHTML='';hangers();steps(0,0);say('');big.className='big';}
 /* ---- voice clip ---- */
 /* tapping the wordmark says the name */
@@ -294,7 +310,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 const wm=document.querySelector('.elogo .word');wm.onclick=()=>sayName(null);
 wm.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wm.onclick();}};
 /* ---- signup ---- */
-$('claim').onclick=()=>{$('err').textContent='';show('s-form');};
+$('claim').onclick=()=>{if(LIVE){countStep('reserve');try{parent.postMessage({type:'choner-reserve'},'*');}catch(e){}return;}$('err').textContent='';show('s-form');};
 document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(!g.dataset.multi)g.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');$('err').textContent='';}));
 ['fn','em','where'].forEach(id=>$(id).addEventListener('input',()=>$('err').textContent=''));
 $('find').onclick=()=>{me=$('fn').value.trim();const em=$('em').value.trim(),err=t=>{$('err').textContent=t;};
@@ -317,6 +333,7 @@ function readHash(){const m=location.hash.match(/^#c(\d{1,5})-([a-z0-9]{1,10})(?
   $('demo').textContent=friend?'Back to the normal version':'Preview what a challenged friend sees';}
 $('demo').onclick=()=>{location.hash=friend?'':'c1240-demo-Dinesh';};
 addEventListener('hashchange',()=>{readHash();reset();show('s-play');intro();});
+if(LIVE)document.querySelectorAll('main>.note').forEach(n=>n.hidden=true);
 readHash();reset();intro();
 }
 </script>

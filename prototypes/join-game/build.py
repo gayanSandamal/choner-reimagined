@@ -38,5 +38,8 @@ for f in ['meet3','pairup','roll','hidden','getup']:
     open(os.path.join(D,f,'index.html'),'w',encoding='utf-8').write(s);print(f,len(s))
 # the reflex game: shared styles and ending screens from Get Up & Go
 s=open(os.path.join(D,'reflex','game.html'),encoding='utf-8').read()
-s=s.replace('%CSS%',open(os.path.join(D,'reflex','base.css'),encoding='utf-8').read()).replace('%SCREENS%',open(os.path.join(D,'reflex','screens.html'),encoding='utf-8').read()).replace('__AUDIO__',audio)
-open(os.path.join(D,'reflex','index.html'),'w',encoding='utf-8').write(s);print('reflex',len(s))
+s=s.replace('%CSS%',open(os.path.join(D,'reflex','base.css'),encoding='utf-8').read()).replace('%SCREENS%',open(os.path.join(D,'reflex','screens.html'),encoding='utf-8').read())
+open(os.path.join(D,'reflex','index.html'),'w',encoding='utf-8').write(s.replace('__AUDIO__',audio).replace('__LIVE__','false'));print('reflex',len(s))
+# the live copy: saves scores, hands Reserve my spot to the join form, and loads the voice clip beside it
+live=os.path.join(D,'..','..','web','first-200','game.html')
+open(live,'w',encoding='utf-8').write(s.replace('__AUDIO__','choner-welcome.mp3').replace('__LIVE__','true'));print('web/first-200/game.html',len(s))
