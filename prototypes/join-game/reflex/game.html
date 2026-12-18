@@ -67,8 +67,15 @@
 .you{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--grad);transition:transform .9s cubic-bezier(.5,0,.3,1)}
 .merge{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--grad);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 40px rgba(253,110,2,.7)}
 .lead1{color:var(--ink);font-weight:600;font-size:16px}
-.desc{display:inline-block;margin:8px 0 0;font-size:15px;font-weight:600;color:#B34700;background:#FFF1E2;border-radius:14px;padding:8px 14px}
-.box{width:min(100%,45svh,380px)}
+.desc{margin:14px 0 0;text-align:center;font-size:17px;line-height:1.35;color:var(--mut)}.desc b{display:block;color:var(--ink);font-size:24px;font-weight:800;letter-spacing:-.4px}
+.overlay.hero{background:radial-gradient(circle at 50% 34%,rgba(253,110,2,.32),transparent 58%),#001827;color:#fff;gap:8px}
+.overlay.hero .lab{color:#FDB45C}.overlay.hero h2{color:#fff;font-size:34px;letter-spacing:-.8px}
+.overlay.hero p{color:#C9D6E0;font-size:15px}.overlay.hero .small{color:#8FA3B3}
+.overlay.hero .say.top{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff;margin-bottom:4px}
+.steps[hidden]{display:none}
+.hdot{width:46px;height:46px;border-radius:50%;background:var(--grad);margin:6px auto 4px;box-shadow:0 0 0 10px rgba(253,131,2,.14),0 0 40px rgba(253,110,2,.7);animation:hd 1.6s ease-in-out infinite}
+@keyframes hd{50%{box-shadow:0 0 0 18px rgba(253,131,2,.08),0 0 56px rgba(253,110,2,.85)}}
+.box{width:min(100%,54svh,380px)}
 .say.sm{margin:8px auto 0;gap:10px;padding:5px 16px 5px 5px;font-size:13px}
 .say.sm span.b{width:32px;height:32px;box-shadow:none}.say.sm svg{width:18px;height:18px}
 .overlay .say.top{margin:0 auto 10px;gap:12px;padding:6px 20px 6px 6px;font-size:15px}.overlay .say.top span.b{width:40px;height:40px}.overlay .say.top svg{width:22px;height:22px}
@@ -128,9 +135,7 @@
   <div class="steps" id="steps"><div>Catch</div><div>Quick Fire</div><div>Find them</div><div>Your score</div></div>
 
   <section class="screen on" id="s-play">
-    <h1 id="h1">Who's waiting for you?</h1>
-    <p class="sub lead1">3 quick reflexes to earn a spot on the First&nbsp;200.</p>
-    <p class="desc">Meet someone new. Build healthy habits together.</p>
+    <p class="desc"><b>Meet someone new.</b> Build healthy habits together.</p>
     <div class="box" id="box">
       <div id="stage"></div>
       <div class="big" id="big"></div>
@@ -183,11 +188,11 @@ function burst(x,y){const p=el('pt','<b></b>'+'<i></i>'.repeat(8));place(p,x,y);
   [...p.querySelectorAll('i')].forEach((d,k)=>{const a=k/8*Math.PI*2;d.style.setProperty('--dx',Math.cos(a)*46+'px');d.style.setProperty('--dy',Math.sin(a)*46+'px');});setTimeout(()=>p.remove(),450);}
 const SAYB='<button class="say sm" type="button" data-say="1"><span class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>Hear how it&#39;s said</button>';
 /* ---- how-to card before each stage; the player starts when ready ---- */
-function card(c){return new Promise(res=>{ov.innerHTML='';
+function card(c){return new Promise(res=>{ov.innerHTML='';ov.className='overlay'+(c.hero?' hero':'');
   const add=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;ov.appendChild(n);return n;};
-  if(c.say){const w=document.createElement('div');w.innerHTML=SAYB;const sb=w.firstChild;sb.classList.add('top');ov.appendChild(sb);}add('div','lab',c.lab);add('h2','',c.h);add('p','',c.p);
+  if(c.say){const w=document.createElement('div');w.innerHTML=SAYB;const sb=w.firstChild;sb.classList.add('top');ov.appendChild(sb);}if(c.hero)add('div','hdot');add('div','lab',c.lab);add('h2','',c.h);add('p','',c.p);
   const b=add('button','btn pri',c.btn);b.type='button';if(c.small)add('p','small',c.small);
-  ov.classList.remove('off');say(c.h+' '+c.p);b.onclick=()=>{audio();ov.classList.add('off');res();};b.focus({preventScroll:true});});}
+  ov.classList.remove('off');say(c.h+' '+c.p);b.onclick=()=>{audio();ov.classList.add('off');res();};});}
 /* ---- stage 1: catch ---- */
 function hangers(){const w=W(),out=[];for(let k=0;k<5;k++){const x=w*(.14+k*.18),str=el('str'),d=el('hang');str.style.left=x+'px';str.style.height='70px';place(d,x,92);d._x0=x;d._str=str;out.push(d);}return out;}
 const catchPts=ms=>40+60*clamp((650-ms)/500);
@@ -271,7 +276,7 @@ async function land(z){const dot=document.querySelector('.elogo .word i'),t=dot.
 /* ---- score: points per stage, no maximum. Tier cutoffs are provisional until playtests ---- */
 const tier=p=>p<900?'Nice run':p<1150?'Sharp work':p<1400?'On fire':'Unreal';
 /* ---- flow ---- */
-async function play(){R={};steps(0,0);countStep('game');
+async function play(){R={};$('steps').hidden=false;steps(0,0);countStep('game');
   await card({lab:'Stage 01 · Catch',h:'Eyes on the dot.',p:'Tap inside the box the moment it drops. First, one practice catch.',btn:"Let's go"});
   R.c=await stageCatch();await cheer(R.c.avg<260?['Lightning!','bolt']:R.c.avg<340?['Sharp!','target']:['Nice catch!','star'],R.c.pts);
   steps(1,1);stg.innerHTML='';
@@ -281,8 +286,8 @@ async function play(){R={};steps(0,0);countStep('game');
   await card({lab:'Stage 03 · Find them',h:'Keep your eyes on them.',p:'Remember the glowing dot. Follow it while the dots swap, then tap it.',btn:"I'm ready"});
   await countdown();R.t=await stageFind();await sleep(500);await cheer(R.t.tries===1?['Eagle eye!','eye']:['Got them!','star'],R.t.pts);
   steps(3,3);const z=await meet(R.t.them);total=R.c.pts+R.f.pts+R.t.pts;reveal();await sleep(60);await land(z);}
-function intro(){if(friend)card({lab:"You've been challenged",h:`${friend.name} scored ${fmt(friend.t)} points.`,p:'Take the Reflex Challenge and see if you can top it.',btn:'Accept the challenge',small:'About 40 seconds',say:1}).then(play);
-  else card({lab:'The Reflex Challenge',h:'How fast are you?',p:'Three reflexes. One score. Play the game, then challenge a friend to beat it.',btn:'Play now',small:'About 40 seconds',say:1}).then(play);}
+function intro(){$('steps').hidden=true;if(friend)card({lab:"You've been challenged",h:`${friend.name} scored ${fmt(friend.t)} points.`,p:'Take the Reflex Challenge and see if you can top it.',btn:'Accept the challenge',small:'About 40 seconds',say:1,hero:1}).then(play);
+  else card({lab:'The Reflex Challenge',h:'How fast are you?',p:'3 quick reflexes to earn your spot on the First\u00a0200.',btn:'Play now',small:'About 40 seconds',say:1,hero:1}).then(play);}
 /* the prototype keeps this device's scores in localStorage; the live page saves each score to the database when the game ends, signup or not */
 let runId=0;const loadMine=()=>{try{return JSON.parse(localStorage.getItem('chBoard')||'[]').filter(x=>x&&typeof x.t==='number');}catch(e){return [];}};
 const saveMine=a=>{try{localStorage.setItem('chBoard',JSON.stringify(a.slice(-20)));}catch(e){}};
