@@ -12,20 +12,20 @@
      a thumbnail, and the file is kept well under 300KB because WhatsApp
      quietly drops anything larger. -->
 <meta property="og:site_name" content="Choner">
-<meta property="og:title" content="The First 200 | Choner">
-<meta property="og:description" content="Meet someone new. Build healthy habits together.">
+<meta property="og:title" content="How fast are you? | The First 200">
+<meta property="og:description" content="Play the 40-second Reflex Challenge and earn your spot. Meet someone new. Build healthy habits together.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://join.choner.io/">
-<meta property="og:image" content="https://join.choner.io/og-cover-3.jpg">
-<meta property="og:image:secure_url" content="https://join.choner.io/og-cover-3.jpg">
+<meta property="og:image" content="https://join.choner.io/og-cover-4.jpg">
+<meta property="og:image:secure_url" content="https://join.choner.io/og-cover-4.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="840">
-<meta property="og:image:alt" content="choner. Meet someone new. Build healthy habits together.">
+<meta property="og:image:alt" content="The Reflex Challenge. How fast are you? 40 seconds to earn your spot on the First 200. choner.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The First 200 | Choner">
-<meta name="twitter:description" content="Meet someone new. Build healthy habits together.">
-<meta name="twitter:image" content="https://join.choner.io/og-cover-3.jpg">
+<meta name="twitter:title" content="How fast are you? | The First 200">
+<meta name="twitter:description" content="Play the 40-second Reflex Challenge and earn your spot. Meet someone new. Build healthy habits together.">
+<meta name="twitter:image" content="https://join.choner.io/og-cover-4.jpg">
 <link rel="canonical" href="https://join.choner.io/">
 <!-- The tab icon. The mark is transparent orange, so it reads on a light tab
      bar and a dark one without a second file. -->
@@ -884,14 +884,44 @@ function screenActivity(){
   </div>`;
 }
 
+/* The time from the Reflex Challenge, if they played on this browser today
+   (game.html saves it when the score screen shows). It turns the invite into a
+   challenge: the link carries the referral AND #c<ms>-<seed>-<first name>, so
+   the friend opens on "Ama did it in 0.525 s" with the same sequence. */
+function lastGame(){
+  try {
+    const g = JSON.parse(localStorage.getItem('chLast') || 'null');
+    if (g && Number.isInteger(g.ms) && g.ms >= 100 && g.ms < 100000 && /^[a-z0-9]{1,10}$/.test(g.seed || '')
+        && Date.now() - (g.at || 0) < 864e5) return g;
+  } catch (e) {}
+  return null;
+}
+const secs = ms => (ms / 1000).toFixed(3) + ' s';
 function screenConfirm(){
-  const refUrl = `${SHARE_BASE}${S.claimToken?'?ref='+S.claimToken:''}`;
+  const game = lastGame();
+  const first = (S.f.name.trim().split(/\s+/)[0] || '').replace(/[^\p{L}' -]/gu, '').slice(0, 20);
+  const refUrl = `${SHARE_BASE}${S.claimToken?'?ref='+S.claimToken:''}`
+    + (game ? `#c${game.ms}-${game.seed}${first ? '-' + encodeURIComponent(first) : ''}` : '');
   const where = (S.locArea === 'colombo'
     ? labelOf(COLOMBO_CITY.concat(GREATER_COLOMBO), S.location)
     : labelOf(SL_DISTRICTS, S.location)).replace(/\s*\(.*\)$/, '');
   const how = S.mode === 'together' ? 'together'
             : S.mode === 'separate' ? 'separately, together' : 'either way';
   const when = S.times.map(t => labelOf(TIMES,t).toLowerCase()).join(', ');
+
+  const shareCard = `
+    <div class="card" style="margin-top:10px;">
+      <!-- One button. "Copy link instead" was removed: both the iOS and the
+           Android share sheet already contain a Copy action, and on desktop
+           navigator.share is absent so Share falls through to copying anyway,
+           which made the two buttons literally identical there. The fall-
+           through now reports itself on this button instead. -->
+      <button class="btn row" id="shareBtn" data-act="share">${ic('share',2)}<span id="shareLbl">${game ? 'Challenge a friend' : 'Invite a friend'}</span></button>
+      <!-- The URL is not printed. Truncated in a box it looked broken, and
+           nobody types a 48-character token by hand anyway. -->
+      <input class="hp" type="text" readonly value="${esc(refUrl)}" id="refInput" tabindex="-1" aria-hidden="true">
+      <div class="reass">${game ? `Your reflex time: <b>${secs(game.ms)}</b>. Send it to a friend and see if they can beat it.` : 'Invite a friend to be a part of the first 200'}</div>
+    </div>`;
 
   return `<div class="content done">
     <div class="center">
@@ -918,22 +948,15 @@ function screenConfirm(){
     <!-- Nothing left to do by this point, so the hourglass comes back as
          something to turn. On iOS the hint under it is the tap that buys
          motion access: it is the only one left, and it stays on this screen. -->
+    <!-- With a game time, the challenge is the point of this screen, so it
+         comes before the hourglass instead of below it. -->
+    ${game ? shareCard : ''}
+
     <div class="playbox hg-stage" id="introStage">
       ${glassMarkup()}
     </div>
 
-    <div class="card" style="margin-top:10px;">
-      <!-- One button. "Copy link instead" was removed: both the iOS and the
-           Android share sheet already contain a Copy action, and on desktop
-           navigator.share is absent so Share falls through to copying anyway,
-           which made the two buttons literally identical there. The fall-
-           through now reports itself on this button instead. -->
-      <button class="btn row" id="shareBtn" data-act="share">${ic('share',2)}<span id="shareLbl">Invite a friend</span></button>
-      <!-- The URL is not printed. Truncated in a box it looked broken, and
-           nobody types a 48-character token by hand anyway. -->
-      <input class="hp" type="text" readonly value="${esc(refUrl)}" id="refInput" tabindex="-1" aria-hidden="true">
-      <div class="reass">Invite a friend to be a part of the first 200</div>
-    </div>
+    ${game ? '' : shareCard}
 
     <!-- The only route back to us from this page. Everything else on the
          confirmation is one-way: the code, their answers, the share sheet.
@@ -1461,7 +1484,9 @@ async function act(name, v, field){
       const url = document.getElementById('refInput').value;
       // The line 200 people send to their friends, so it carries the loop.
       // Deliberately echoes the intro's question back at the reader.
-      const text = 'What if you had someone to show up with?\nJoin The First 200';
+      const g = lastGame();
+      const text = g ? `My reflex time: ${secs(g.ms)}. Can you be faster?\nJoin The First 200`
+                     : 'What if you had someone to show up with?\nJoin The First 200';
       if (navigator.share) {
         try { await navigator.share({ title: 'Choner', text, url }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }  // they closed the sheet
