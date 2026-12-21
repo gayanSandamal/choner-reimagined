@@ -428,6 +428,8 @@ function drawBoard(rows){const bd=$('board');bd.innerHTML='';let meRow=null;
     d.innerHTML=`<span class="n">${x.k}</span><span class="who"></span><span class="sc">${sec(x.t)}</span>`;d.querySelector('.who').textContent=x.w;bd.appendChild(d);if(x.me)meRow=d;});
   if(meRow)bd.scrollTop=Math.max(0,meRow.offsetTop-bd.clientHeight/2+meRow.offsetHeight/2);}
 function reveal(){runId=Date.now();const you=`You · ${tier(total)}`;
+  /* the join form's last screen reads this to offer "beat my time" */
+  try{localStorage.setItem('chLast',JSON.stringify({ms:total,seed,at:Date.now()}));}catch(e){}
   if(LIVE){countStep('game_done');document.querySelector('.board .bh small').textContent='';drawBoard([{k:'–',w:you,t:total,me:1}]);
     /* save first, then read the board so this score is on it; a refused save still shows the board */
     rpc('submit_first200_score',{p_player:PLAYER,p_catch_ms:R.c.ms,p_fire_ms:R.f.ms,p_find_ms:R.t.ms}).catch(()=>null)
