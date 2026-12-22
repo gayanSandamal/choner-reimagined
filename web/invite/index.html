@@ -72,7 +72,7 @@
        links. -->
   <a class="btn alt" href="https://join.choner.io/">Get the app</a>
 
-  <p class="how" id="how">Already installed? Open Choner, tap "I have an invite code" and enter the code from your message.</p>
+  <p class="how" id="how">Already installed? Open choner, go to the Find tab, tap "Have an invite code?" and enter the code from your message.</p>
 </main>
 <script>
   // The address is /invite/<code>. Nothing is looked up here: the code is
@@ -87,7 +87,7 @@
     document.getElementById('open').href = 'choner:///invite/' + encodeURIComponent(code);
     if (code.length <= 12) {
       document.getElementById('how').textContent =
-        'Already installed? Open Choner, tap "I have an invite code" and enter ' + code.toUpperCase() + '.';
+        'Already installed? Open choner, go to the Find tab, tap "Have an invite code?" and enter ' + code.toUpperCase() + '.';
     }
   })();
 </script>

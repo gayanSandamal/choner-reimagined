@@ -114,20 +114,6 @@ export default function ProfileScreen() {
               value={prefs.accountability_alerts ?? true}
               onChange={(v) => setPref('accountability_alerts', v)}
             />
-            {/* The fallback, and it removes itself once it is spent. Anyone
-                who signed up with the address they registered with was linked
-                on email verification and never sees this at all. */}
-            {profileQ.data && !profileQ.data.is_first_200 ? (
-              <Row
-                icon="doc"
-                label="Have a code?"
-                sub="Claim your place in The First 200"
-                // `as never`, as on the photo route above: expo-router's
-                // generated route union only refreshes when the dev server
-                // reruns, and a fresh file is not in it yet.
-                onPress={() => router.push('/profile/code' as never)}
-              />
-            ) : null}
             {/* Settings keeps Delete account, so it stays reachable. */}
             <Row
               icon="doc"

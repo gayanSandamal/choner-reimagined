@@ -93,7 +93,9 @@ Deno.serve(withCors(async (req) => {
   // When the base is a custom scheme (choner://), the button is useless to a
   // recipient who hasn't installed the app yet — and that's every invitee, plus
   // most mail clients won't even linkify it. So the code is always shown as the
-  // channel that can't fail: install, then Welcome → "I have an invite code".
+  // channel that can't fail: install, sign up, then Find → "Have an invite code?".
+  // (Welcome had its own button until 21 Dec 2026; App Review read a code box
+  // before sign-up as a hidden gate, so the only way in is now the Find tab.)
   const isDeepLink = !/^https?:/i.test(base);
 
   const cta = body.token
@@ -104,7 +106,7 @@ Deno.serve(withCors(async (req) => {
       }
        <p style="color:#A5B6C8; font-size:13px; margin-top:18px; margin-bottom:6px">${
          isDeepLink
-           ? "Install Choner, then tap <b>I have an invite code</b> on the welcome screen and enter:"
+           ? "Install choner, create your account, then tap <b>Have an invite code?</b> on the Find tab and enter:"
            : "Or enter this code in the app:"
        }</p>
        <div style="font-family:monospace; font-size:18px; letter-spacing:1px; color:#F7FAFC; background:#0A2740; border:1px solid #16507E; border-radius:10px; padding:12px 16px; display:inline-block">${typedCode}</div>
