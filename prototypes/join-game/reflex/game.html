@@ -340,6 +340,12 @@ function readHash(){const m=location.hash.match(/^#c(\d{1,5})-([a-z0-9]{1,10})(?
   $('demo').textContent=friend?'Back to the normal version':'Preview what a challenged friend sees';}
 $('demo').onclick=()=>{location.hash=friend?'':'c420-demo-Dinesh';};
 addEventListener('hashchange',()=>{readHash();reset();show('s-play');intro();});
+/* did they really see it? seen = start card drawn while the page is visible, then 3 and 10 seconds of visible time, and the first touch */
+if(LIVE){const once=new Set(),hit=k=>{if(!once.has(k)){once.add(k);countStep(k);}};let vis=0,last=0;
+  addEventListener('pointerdown',()=>hit('touch'),{capture:true,once:true});
+  const iv=setInterval(()=>{const now=performance.now(),on=document.visibilityState==='visible';if(!on){last=0;return;}
+    if(!once.has('seen')){if(ov.querySelector('.btn'))requestAnimationFrame(()=>hit('seen'));last=now;return;}
+    if(last)vis+=Math.min(now-last,1000);last=now;if(vis>=3000)hit('stay3');if(vis>=10000){hit('stay10');clearInterval(iv);}},250);}
 if(LIVE)document.querySelectorAll('main>.note').forEach(n=>n.hidden=true);
 readHash();reset();intro();
 }
